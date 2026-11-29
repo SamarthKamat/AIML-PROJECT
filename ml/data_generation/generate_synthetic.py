@@ -40,7 +40,8 @@ rng = np.random.default_rng(SEED)
 MANUFACTURER = "C001"
 DATES = pd.date_range(SIM_START, SIM_END, freq="D")
 N_DAYS = len(DATES)
-OBS_P = {1: 1.0, 2: 0.45, 3: 0.15}  # probability that an edge into a buyer of tier (k-1) is visible
+import os  # noqa: E402
+OBS_P = {1: 1.0, 2: float(os.environ.get("SCBB_OBS_T2", 0.45)), 3: float(os.environ.get("SCBB_OBS_T3", 0.15))}  # probability that an edge into a buyer of tier (k-1) is visible
 
 
 def haversine(lat1, lon1, lat2, lon2):

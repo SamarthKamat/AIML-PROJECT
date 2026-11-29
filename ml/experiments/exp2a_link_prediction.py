@@ -16,6 +16,7 @@ Run: python -m ml.experiments.exp2a_link_prediction
 from __future__ import annotations
 
 import json
+import os
 import math
 import random
 
@@ -214,8 +215,9 @@ def main():
         if a != b and (a, b) not in allpos:
             te_rand.add((int(a), int(b)))
     train_neg_pool = comp - tr_pos - set(va_pos) - set(te_pos) - set(te_hard) - set(va_hard)  # includes hidden (unknown) pairs: PU setting
-    a1 = run_eval(["MLP", "GCN", "GraphSAGE", "GAT", "GraphSAGE+skip"], x, n, tr_pos, va_pos, va_hard, train_neg_pool, te_pos,
-                  {"random_negatives": te_rand, "hard_compatible_negatives": te_hard}, GNN_SEEDS)
+    fast = bool(os.environ.get("SCBB_FAST"))   # multi-world study: frozen model class (MLP, selected in the base study), no re-selection
+    a1 = {} if fast else run_eval(["MLP", "GCN", "GraphSAGE", "GAT", "GraphSAGE+skip"], x, n, tr_pos, va_pos, va_hard, train_neg_pool, te_pos,
+                                  {"random_negatives": te_rand, "hard_compatible_negatives": te_hard}, GNN_SEEDS)
 
     # ---------------- A2: hidden-dependency discovery
     o2 = np.array(sorted(obs))
@@ -232,11 +234,12 @@ def main():
     a2 = {}
     for h in ["Common Neighbours", "Adamic-Adar", "Preferential Attachment"]:
         a2[h] = eval_scores(heuristic_scores(G, cand, h), y_cand)
-    emb = node2vec_embed(G, n)
-    a2["Node2Vec"] = eval_scores(np.array([emb[u] @ emb[v] for u, v in cand]), y_cand)
+    if not fast:
+        emb = node2vec_embed(G, n)
+        a2["Node2Vec"] = eval_scores(np.array([emb[u] @ emb[v] for u, v in cand]), y_cand)
     xt = torch.tensor(x)
     scores_seed0, val_ap = {}, {}
-    for kind in ["MLP", "GCN", "GraphSAGE", "GAT", "GraphSAGE+skip"]:
+    for kind in (["MLP"] if fast else ["MLP", "GCN", "GraphSAGE", "GAT", "GraphSAGE+skip"]):
         res, vals = [], []
         for sd in GNN_SEEDS:
             enc, dec, ei = train_gnn(kind, xt, tr2, va2, va2_neg, pool2, n, sd)
@@ -249,7 +252,7 @@ def main():
                            MODELS / f"exp2a_{kind.replace('+', '_').lower()}_link.pt")
         val_ap[kind] = round(float(np.mean(vals)), 4)
         a2[kind] = {k: round(float(np.mean([r[k] for r in res])), 4) for k in res[0]} | \
-                   {k + "_sd": round(float(np.std([r[k] for r in res], ddof=1)), 4) for k in res[0]} | {"val_ap": val_ap[kind]}
+                   {k + "_sd": round(float(np.std([r[k] for r in res], ddof=1)), 4) if len(res) > 1 else 0.0 for k in res[0]} | {"val_ap": val_ap[kind]}
     selected = max(val_ap, key=val_ap.get)        # model selection on VALIDATION AP only (observed held-out edges)
     best_scores = scores_seed0[selected]
 

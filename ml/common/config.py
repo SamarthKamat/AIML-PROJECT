@@ -6,6 +6,7 @@ experiment registry.
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,8 +22,8 @@ FIGURES = ROOT / "documentation" / "final_report" / "figures"
 for _p in (SYN, PROC, EXPDATA, MODELS, EXPERIMENTS, FIGURES):
     _p.mkdir(parents=True, exist_ok=True)
 
-SEED = 42
-GNN_SEEDS = [0, 1, 2, 3, 4]
+SEED = int(os.environ.get("SCBB_SEED", 42))           # multi-world robustness study overrides the network seed
+GNN_SEEDS = [0] if os.environ.get("SCBB_FAST") else [0, 1, 2, 3, 4]
 
 # ---------------------------------------------------------------------------
 # Synthetic ecosystem time frame
