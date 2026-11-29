@@ -27,6 +27,53 @@ AIMLBT project · PGDM Big Data Analytics · Goa Institute of Management · FMCG
 | Independent result verification | `ml/experiments/verify_results.py` → `experiments/VERIFICATION_REPORT.md` | executed |
 | IEEE paper (6 pages) | `documentation/final_report/` | compiled PDF |
 
+[![reproduce](https://github.com/SamarthKamat/AIML-PROJECT/workflows/reproduce/badge.svg)](https://github.com/SamarthKamat/AIML-PROJECT/actions/workflows/reproduce.yml)
+
+## Reproduce the key results (about 10 minutes, no sign-in needed)
+
+The repository is public. Everything needed is in it, except the two real datasets, which the download script fetches from
+public sources at pinned commits.
+
+```bash
+git clone -b claude/exciting-euler-5v1r2l https://github.com/SamarthKamat/AIML-PROJECT.git && cd AIML-PROJECT
+```
+
+```bash
+python -m pip install -r requirements-ci.txt
+```
+
+```bash
+bash ml/data_engineering/download_real.sh
+```
+
+```bash
+python -m ml.data_generation.generate_synthetic && python -m ml.data_engineering.features_supplier && python -m ml.experiments.exp1_supplier_risk
+```
+
+```bash
+python -m ml.experiments.repro_check && python -m ml.experiments.verify_results && python -m ml.experiments.audit_report_numbers && python -m pytest tests -q
+```
+
+These steps download DataCo and check its SHA-256 hash, then regenerate the synthetic data and compare it with the committed
+tables (identical). They re-train the primary risk model from scratch and compare its metrics with the committed results. Finally
+they run the 73 result checks, the 87-number report audit and the 35 tests.
+
+**Independent execution.** The same steps run on GitHub-hosted machines on every push (workflow `reproduce`, badge above). The
+logs and the generated reports are public under the repository's **Actions** tab.
+
+| What to reproduce | Command | Time (4 CPUs) |
+|---|---|---|
+| Everything (all experiments, figures, database, tests) | `bash run_all.sh` (full requirements incl. PyTorch) | about 1.5 h |
+| Multi-world robustness study (24 networks, pre-registered) | `python -m ml.experiments.multiworld 24 100` | about 1.5 h |
+| Report tables and quoted numbers | `python -m ml.experiments.paper_tables` | seconds |
+
+**Data and access.** Synthetic data (fictional): `datasets/synthetic/` (committed; regenerable with seed 42). Real data:
+- **DataCo:** Constante et al. 2019, Mendeley Data V5, CC BY 4.0, doi:10.17632/8gx2fvg2k6.5. Fetched from a pinned public
+  mirror; SHA-256 checked.
+- **SupplyGraph:** Wasi et al. 2024, LGPL-2.1, pinned commit of github.com/CIOL-SUST/SupplyGraph.
+
+Both are downloaded by `ml/data_engineering/download_real.sh`; the raw files are not redistributed.
+
 ## Quick start
 
 ```bash

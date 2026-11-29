@@ -246,10 +246,10 @@ def sens_table():
               "alternate risk x0.5": "Alt.\\ failure risk $\\times$0.5$^\\dagger$", "alternate risk x2": "Alt.\\ failure risk $\\times$2$^\\dagger$",
               "visibility -50% deep links": "Known deep links $-$50\\%", "visibility +50% hidden links": "Known hidden links $+$50\\%"}.get(name, name)
         rows.append(f"{nm} & {sv.save_C_over_A / 1e7:.2f} [{sv.save_lo / 1e7:.2f}, {sv.save_hi / 1e7:.2f}] & {sv.best} & {mi.save_C_over_A / 1e5:+.2f} & {mi.best}\\\\")
-    tex = (r"""\begin{table}[t]\centering\caption{One-at-a-time sensitivity (200 CRN replications per cell). Saving = impact(A)$-$impact(C); ties go to A. Known-link rows change what B and C know, not the true network. $^\dagger$Changes the random stream; compare within row.}\label{tab:sens}
+    tex = (r"""\begin{table}[t]\centering\caption{One-at-a-time sensitivity (200 CRN replications per cell). Saving A$-$C = impact(A)$-$impact(C): positive means optimisation (C) is cheaper, negative means it costs more. Ties go to A. Known-link rows change what B and C know, not the true network. $^\dagger$Changes the random stream; compare within row.}\label{tab:sens}
 \scriptsize\setlength{\tabcolsep}{2pt}\begin{tabular}{@{}lccrc@{}}\toprule
  & \multicolumn{2}{c}{Severe} & \multicolumn{2}{c}{Mild}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Setting & C$-$A saving, Cr [95\% CI] & Best & Saving, L & Best\\\midrule
+Setting & A$-$C saving, Cr [95\% CI] & Best & A$-$C saving, L & Best\\\midrule
 """ + "\n".join(rows) + r"""
 \bottomrule\end{tabular}\end{table}""")
     (OUT / "sens.tex").write_text(tex)

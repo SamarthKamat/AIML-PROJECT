@@ -87,8 +87,9 @@ if __name__ == "__main__":
     ap.add_argument("--tag", default="base")
     ap.add_argument("--reps", type=int, default=100)
     ap.add_argument("--audit", action="store_true")
+    ap.add_argument("--out", default="multiworld")
     a = ap.parse_args()
-    out = EXPERIMENTS / "multiworld"
+    out = EXPERIMENTS / a.out
     out.mkdir(exist_ok=True)
     if a.audit:
         (out / "audit.json").write_text(json.dumps(audit(), indent=1))

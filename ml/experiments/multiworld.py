@@ -83,7 +83,7 @@ def collect(design):
                 d.insert(0, "seed", int(row["seed"]))
                 sims.append(d)
         if (w / "audit.json").exists():
-            aud.append(dict(seed=int(row["seed"]), **json.loads((w / "audit.json").read_text())))
+            aud.append({**json.loads((w / "audit.json").read_text()), "seed": int(row["seed"])})
     pd.concat(sims).to_csv(OUT / "sims.csv.gz", index=False, compression="gzip")
     pd.DataFrame(aud).to_csv(OUT / "audit.csv", index=False)
 
