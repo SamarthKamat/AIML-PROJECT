@@ -1,0 +1,109 @@
+{
+ "n_worlds": 24,
+ "reps": 100,
+ "n_rows": 43200,
+ "H5": {
+  "cobs_cheaper_than_A": 0.875,
+  "cobs_lower_cvar_than_A": 0.917,
+  "passed": true
+ },
+ "H6": {
+  "ver500_cheaper_than_cobs": 0.5,
+  "ver100_cheaper_than_cobs": 0.375,
+  "passed": false
+ },
+ "H7": {
+  "C_costlier_than_cobs": 0.958,
+  "passed": true
+ },
+ "H8_R-obs": {
+  "criterion_share": 0.542,
+  "passed": false,
+  "within2pct_share": 0.625,
+  "lower_cvar_than_A_share": 0.917
+ },
+ "H8_R-ver": {
+  "criterion_share": 0.625,
+  "passed": false,
+  "within2pct_share": 0.708,
+  "lower_cvar_than_A_share": 0.917
+ },
+ "mixture": {
+  "best_share": {
+   "R-obs": 0.417,
+   "R-ver": 0.375,
+   "A": 0.125,
+   "B": 0.042,
+   "C": 0.042
+  },
+  "excess_pct_median": {
+   "A": 10.7,
+   "B": 6.0,
+   "C": 38.2,
+   "R-obs": 0.7,
+   "R-ver": 0.5
+  },
+  "saving_vs_A_pct_median": {
+   "A": 0.0,
+   "B": 5.7,
+   "C": -16.4,
+   "R-obs": 8.6,
+   "R-ver": 7.4
+  },
+  "saving_vs_A_lakh_median": {
+   "A": 0.0,
+   "B": 2.49,
+   "C": -7.35,
+   "R-obs": 2.71,
+   "R-ver": 2.73
+  },
+  "cvar_reduction_vs_A_pct_median": {
+   "A": 0.0,
+   "B": 12.9,
+   "C": 39.5,
+   "R-obs": 22.7,
+   "R-ver": 28.2
+  }
+ },
+ "verification": {
+  "confirmed_links_top100_median": 37.0,
+  "confirmed_links_top500_median": 132.0,
+  "value_ver500_lakh_median": 0.0,
+  "value_ver100_lakh_median": 0.0,
+  "value_per_candidate_ver500_inr_median": 0,
+  "value_per_candidate_ver100_inr_median": 0,
+  "value_per_confirmed_link_ver500_inr_median": 0
+ },
+ "severe_median_lakh": {
+  "A": 72.0,
+  "B": 62.9,
+  "C": 106.0,
+  "C-obs": 62.4,
+  "C-ver100": 62.9,
+  "C-ver500": 63.3
+ },
+ "severe_saving_vs_A_pct_median": {
+  "A": 0.0,
+  "B": 10.1,
+  "C": -21.2,
+  "C-obs": 12.7,
+  "C-ver100": 14.4,
+  "C-ver500": 12.1
+ },
+ "severe_cheaper_than_A_share": {
+  "A": 0.0,
+  "B": 0.833,
+  "C": 0.25,
+  "C-obs": 0.875,
+  "C-ver100": 0.833,
+  "C-ver500": 0.833
+ },
+ "severe_lower_cvar_than_A_share": {
+  "A": 0.0,
+  "B": 0.917,
+  "C": 0.875,
+  "C-obs": 0.917,
+  "C-ver100": 0.917,
+  "C-ver500": 0.917
+ }
+}
