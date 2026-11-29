@@ -232,25 +232,33 @@ Arm & Logic & Graph known & Mild & Moderate & Severe\\\midrule
 
 
 def sens_table():
+    """Compact one-at-a-time sensitivity table: one row per factor, low and high setting side by side."""
     f = EXPERIMENTS / "robustness" / "sensitivity.csv"
     if not f.exists():
         return
-    d = pd.read_csv(f)
+    d = pd.read_csv(f).set_index(["setting", "severity"])
+    sev = lambda k: d.loc[(k, "Severe")]  # noqa: E731
+    mil = lambda k: d.loc[(k, "Mild")]  # noqa: E731
+    cr = lambda r: f"{r.save_C_over_A / 1e7:.2f}"  # noqa: E731
+    lk = lambda r: f"{r.save_C_over_A / 1e5:+.2f}"  # noqa: E731
+    factors = [("Base (200 reps)", "base", None), ("Mgmt.\\ overhead/day: 0 / 50k", "overhead 0", "overhead 50k"),
+               ("Shortage penalty: 5 / 30\\%", "penalty 5%", "penalty 30%"), ("Interruption/plant-day: 25k / 150k", "interruption 25k", "interruption 150k"),
+               ("Nominal duration: 30 / 90 d", "duration 30 d", "duration 90 d"), ("Alt.\\ spare capacity: $\\times$0.5 / 1.5", "spare capacity x0.5", "spare capacity x1.5"),
+               ("Alt.\\ failure risk: $\\times$0.5 / 2$^\\dagger$", "alternate risk x0.5", "alternate risk x2"),
+               ("Known links: $-$50\\% deep / $+$50\\% hidden", "visibility -50% deep links", "visibility +50% hidden links")]
     rows = []
-    for name in dict.fromkeys(d.setting):
-        sv = d[(d.setting == name) & (d.severity == "Severe")].iloc[0]
-        mi = d[(d.setting == name) & (d.severity == "Mild")].iloc[0]
-        nm = {"base": "Base (200 reps)", "overhead 0": "Mgmt.\\ overhead 0/day", "overhead 50k": "Mgmt.\\ overhead 50k/day",
-              "penalty 5%": "Shortage penalty 5\\%", "penalty 30%": "Shortage penalty 30\\%", "interruption 25k": "Interruption 25k/plant-day",
-              "interruption 150k": "Interruption 150k/plant-day", "duration 30 d": "Nominal duration 30 d", "duration 90 d": "Nominal duration 90 d",
-              "spare capacity x0.5": "Alt.\\ spare capacity $\\times$0.5", "spare capacity x1.5": "Alt.\\ spare capacity $\\times$1.5",
-              "alternate risk x0.5": "Alt.\\ failure risk $\\times$0.5$^\\dagger$", "alternate risk x2": "Alt.\\ failure risk $\\times$2$^\\dagger$",
-              "visibility -50% deep links": "Known deep links $-$50\\%", "visibility +50% hidden links": "Known hidden links $+$50\\%"}.get(name, name)
-        rows.append(f"{nm} & {sv.save_C_over_A / 1e7:.2f} [{sv.save_lo / 1e7:.2f}, {sv.save_hi / 1e7:.2f}] & {sv.best} & {mi.save_C_over_A / 1e5:+.2f} & {mi.best}\\\\")
-    tex = (r"""\begin{table}[t]\centering\caption{One-at-a-time sensitivity (200 CRN replications per cell). Saving A$-$C = impact(A)$-$impact(C): positive means optimisation (C) is cheaper, negative means it costs more. Ties go to A. Known-link rows change what B and C know, not the true network. $^\dagger$Changes the random stream; compare within row.}\label{tab:sens}
-\scriptsize\setlength{\tabcolsep}{2pt}\begin{tabular}{@{}lccrc@{}}\toprule
- & \multicolumn{2}{c}{Severe} & \multicolumn{2}{c}{Mild}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Setting & A$-$C saving, Cr [95\% CI] & Best & A$-$C saving, L & Best\\\midrule
+    for lab, lo, hi in factors:
+        if hi is None:
+            r = sev(lo)
+            rows.append(f"{lab} & {cr(r)} [{r.save_lo / 1e7:.2f}, {r.save_hi / 1e7:.2f}] & {lk(mil(lo))}\\\\")
+        else:
+            rows.append(f"{lab} & {cr(sev(lo))} / {cr(sev(hi))} & {lk(mil(lo))} / {lk(mil(hi))}\\\\")
+    best_sev = set(d.xs("Severe", level="severity").best)
+    best_mild = set(d.xs("Mild", level="severity").best)
+    tex = (r"""\begin{table}[t]\centering\caption{One-at-a-time sensitivity (200 CRN replications per cell). Saving A$-$C = impact(A)$-$impact(C): positive means optimisation (C) is cheaper. Severe in INR crore, mild in INR lakh; each factor shows its low / high setting. The cheapest policy was """ +
+           ("/".join(sorted(best_sev))) + r" for severe and " + ("/".join(sorted(best_mild))) + r""" for mild shocks in every row (ties go to A). Known-link rows change what B and C know, not the true network. $^\dagger$Changes the random stream; compare within the row. 95\% CIs for every cell: \texttt{experiments/robustness/sensitivity.csv}.}\label{tab:sens}
+\scriptsize\setlength{\tabcolsep}{2.4pt}\begin{tabular}{@{}lcc@{}}\toprule
+Factor: low / high setting & Severe A$-$C, Cr & Mild A$-$C, L\\\midrule
 """ + "\n".join(rows) + r"""
 \bottomrule\end{tabular}\end{table}""")
     (OUT / "sens.tex").write_text(tex)

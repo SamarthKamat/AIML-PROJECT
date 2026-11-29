@@ -115,8 +115,8 @@ def main():
         rows.append((f"Table IV p/p_Holm {r['severity']} {r['comparison']}", tok, "present" if tok in tex["stats"] else "MISSING", tok in tex["stats"]))
     sens = pd.read_csv(EXPERIMENTS / "robustness" / "sensitivity.csv")
     for _, r in sens[sens.severity == "Severe"].iterrows():
-        tok = f"{r.save_C_over_A / 1e7:.2f} [{r.save_lo / 1e7:.2f}, {r.save_hi / 1e7:.2f}]"
-        rows.append((f"Table VIII severe saving '{r.setting}'", tok, "present" if tok in tex["sens"] else "MISSING", tok in tex["sens"]))
+        tok = f"{r.save_C_over_A / 1e7:.2f}"
+        rows.append((f"Sensitivity table severe saving '{r.setting}'", tok, "present" if tok in tex["sens"] else "MISSING", tok in tex["sens"]))
     for r in st["ablation"]:
         if r["first"].startswith("C-pred"):
             continue  # oracle contrast is reported in text (statistics.json), not printed in Table VII

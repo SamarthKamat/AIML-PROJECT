@@ -1,20 +1,12 @@
-\begin{table}[t]\centering\caption{One-at-a-time sensitivity (200 CRN replications per cell). Saving A$-$C = impact(A)$-$impact(C): positive means optimisation (C) is cheaper, negative means it costs more. Ties go to A. Known-link rows change what B and C know, not the true network. $^\dagger$Changes the random stream; compare within row.}\label{tab:sens}
-\scriptsize\setlength{\tabcolsep}{2pt}\begin{tabular}{@{}lccrc@{}}\toprule
- & \multicolumn{2}{c}{Severe} & \multicolumn{2}{c}{Mild}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Setting & A$-$C saving, Cr [95\% CI] & Best & A$-$C saving, L & Best\\\midrule
-Base (200 reps) & 3.28 [2.77, 3.79] & C & -0.82 & A\\
-Mgmt.\ overhead 0/day & 3.27 [2.76, 3.78] & C & -0.82 & A\\
-Mgmt.\ overhead 50k/day & 3.28 [2.78, 3.79] & C & -0.82 & A\\
-Shortage penalty 5\% & 2.58 [2.17, 3.00] & C & -0.82 & A\\
-Shortage penalty 30\% & 4.35 [3.66, 5.05] & C & -0.82 & A\\
-Interruption 25k/plant-day & 2.94 [2.46, 3.42] & C & -0.82 & A\\
-Interruption 150k/plant-day & 3.79 [3.23, 4.34] & C & -0.82 & A\\
-Nominal duration 30 d & 0.21 [0.07, 0.35] & C & +0.00 & A\\
-Nominal duration 90 d & 7.74 [7.08, 8.39] & C & -5.12 & A\\
-Alt.\ spare capacity $\times$0.5 & 2.96 [2.48, 3.43] & C & -0.81 & A\\
-Alt.\ spare capacity $\times$1.5 & 3.33 [2.80, 3.86] & C & -0.83 & A\\
-Alt.\ failure risk $\times$0.5$^\dagger$ & 4.20 [3.71, 4.68] & C & -0.82 & A\\
-Alt.\ failure risk $\times$2$^\dagger$ & 3.47 [2.95, 3.99] & C & -0.82 & A\\
-Known deep links $-$50\% & 3.25 [2.77, 3.74] & C & -0.82 & A\\
-Known hidden links $+$50\% & 3.23 [2.71, 3.75] & C & -0.83 & A\\
+\begin{table}[t]\centering\caption{One-at-a-time sensitivity (200 CRN replications per cell). Saving A$-$C = impact(A)$-$impact(C): positive means optimisation (C) is cheaper. Severe in INR crore, mild in INR lakh; each factor shows its low / high setting. The cheapest policy was C for severe and A for mild shocks in every row (ties go to A). Known-link rows change what B and C know, not the true network. $^\dagger$Changes the random stream; compare within the row. 95\% CIs for every cell: \texttt{experiments/robustness/sensitivity.csv}.}\label{tab:sens}
+\scriptsize\setlength{\tabcolsep}{2.4pt}\begin{tabular}{@{}lcc@{}}\toprule
+Factor: low / high setting & Severe A$-$C, Cr & Mild A$-$C, L\\\midrule
+Base (200 reps) & 3.28 [2.77, 3.79] & -0.82\\
+Mgmt.\ overhead/day: 0 / 50k & 3.27 / 3.28 & -0.82 / -0.82\\
+Shortage penalty: 5 / 30\% & 2.58 / 4.35 & -0.82 / -0.82\\
+Interruption/plant-day: 25k / 150k & 2.94 / 3.79 & -0.82 / -0.82\\
+Nominal duration: 30 / 90 d & 0.21 / 7.74 & +0.00 / -5.12\\
+Alt.\ spare capacity: $\times$0.5 / 1.5 & 2.96 / 3.33 & -0.81 / -0.83\\
+Alt.\ failure risk: $\times$0.5 / 2$^\dagger$ & 4.20 / 3.47 & -0.82 / -0.82\\
+Known links: $-$50\% deep / $+$50\% hidden & 3.25 / 3.23 & -0.82 / -0.83\\
 \bottomrule\end{tabular}\end{table}

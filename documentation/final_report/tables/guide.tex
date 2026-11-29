@@ -1,0 +1,8 @@
+\begin{table}[t]\centering\caption{Decision guide derived from the evidence (simulation-based; to be validated on real supplier maps before use).}\label{tab:guide}
+\scriptsize\setlength{\tabcolsep}{2pt}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\columnwidth}>{\raggedright\arraybackslash}p{0.29\columnwidth}>{\raggedright\arraybackslash}p{0.47\columnwidth}@{}}\toprule
+Situation & Action & Evidence\\\midrule
+Mild shock (25\,\% loss) & Do nothing; rely on buffers & C costs \MildExtraC{} L more than A in every replication; A cheapest in all \SensN{} sensitivity rows\\
+Moderate shock (50\,\%) & Rule-based reorder (B) & B or A cheapest in most networks; C costlier in the median network (study 1: C beat A in \MwCmodWin\,\%)\\
+Severe shock (100\,\%) & Run the recovery MILP on the \emph{verified} supplier map (C-obs) & Confirmed H5: cheaper than A in \CfHfiveA\,\% and lower CVaR$_{95}$ in \CfHfiveB\,\% of new networks\\
+Planning (any time) & Use link prediction to locate hidden exposure, not as optimiser input & Exposure gap \GapTwo$\times$/\GapThree$\times$; unverified links hurt in \CfHseven\,\% (H7); verification added no recovery value (H6)\\
+\bottomrule\end{tabular}\end{table}

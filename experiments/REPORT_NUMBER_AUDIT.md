@@ -63,21 +63,21 @@ Each value is recomputed from raw data, saved models or per-replication results,
 | 55 | Table IV p/p_Holm Severe A vs B | $<$0.001 & $<$0.001 | present | PASS |
 | 56 | Table IV p/p_Holm Severe A vs C | $<$0.001 & $<$0.001 | present | PASS |
 | 57 | Table IV p/p_Holm Severe B vs C | $<$0.001 & $<$0.001 | present | PASS |
-| 58 | Table VIII severe saving 'base' | 3.28 [2.77, 3.79] | present | PASS |
-| 59 | Table VIII severe saving 'overhead 0' | 3.27 [2.76, 3.78] | present | PASS |
-| 60 | Table VIII severe saving 'overhead 50k' | 3.28 [2.78, 3.79] | present | PASS |
-| 61 | Table VIII severe saving 'penalty 5%' | 2.58 [2.17, 3.00] | present | PASS |
-| 62 | Table VIII severe saving 'penalty 30%' | 4.35 [3.66, 5.05] | present | PASS |
-| 63 | Table VIII severe saving 'interruption 25k' | 2.94 [2.46, 3.42] | present | PASS |
-| 64 | Table VIII severe saving 'interruption 150k' | 3.79 [3.23, 4.34] | present | PASS |
-| 65 | Table VIII severe saving 'duration 30 d' | 0.21 [0.07, 0.35] | present | PASS |
-| 66 | Table VIII severe saving 'duration 90 d' | 7.74 [7.08, 8.39] | present | PASS |
-| 67 | Table VIII severe saving 'spare capacity x0.5' | 2.96 [2.48, 3.43] | present | PASS |
-| 68 | Table VIII severe saving 'spare capacity x1.5' | 3.33 [2.80, 3.86] | present | PASS |
-| 69 | Table VIII severe saving 'alternate risk x0.5' | 4.20 [3.71, 4.68] | present | PASS |
-| 70 | Table VIII severe saving 'alternate risk x2' | 3.47 [2.95, 3.99] | present | PASS |
-| 71 | Table VIII severe saving 'visibility -50% deep links' | 3.25 [2.77, 3.74] | present | PASS |
-| 72 | Table VIII severe saving 'visibility +50% hidden links' | 3.23 [2.71, 3.75] | present | PASS |
+| 58 | Sensitivity table severe saving 'base' | 3.28 | present | PASS |
+| 59 | Sensitivity table severe saving 'overhead 0' | 3.27 | present | PASS |
+| 60 | Sensitivity table severe saving 'overhead 50k' | 3.28 | present | PASS |
+| 61 | Sensitivity table severe saving 'penalty 5%' | 2.58 | present | PASS |
+| 62 | Sensitivity table severe saving 'penalty 30%' | 4.35 | present | PASS |
+| 63 | Sensitivity table severe saving 'interruption 25k' | 2.94 | present | PASS |
+| 64 | Sensitivity table severe saving 'interruption 150k' | 3.79 | present | PASS |
+| 65 | Sensitivity table severe saving 'duration 30 d' | 0.21 | present | PASS |
+| 66 | Sensitivity table severe saving 'duration 90 d' | 7.74 | present | PASS |
+| 67 | Sensitivity table severe saving 'spare capacity x0.5' | 2.96 | present | PASS |
+| 68 | Sensitivity table severe saving 'spare capacity x1.5' | 3.33 | present | PASS |
+| 69 | Sensitivity table severe saving 'alternate risk x0.5' | 4.20 | present | PASS |
+| 70 | Sensitivity table severe saving 'alternate risk x2' | 3.47 | present | PASS |
+| 71 | Sensitivity table severe saving 'visibility -50% deep links' | 3.25 | present | PASS |
+| 72 | Sensitivity table severe saving 'visibility +50% hidden links' | 3.23 | present | PASS |
 | 73 | Table VII contrast Mild C-obs:->C-pred:  | -0.8/-0.8 | present | PASS |
 | 74 | Table VII contrast Mild B-obs:->B-pred:  | +0.0/+0.0 | present | PASS |
 | 75 | Table VII contrast Mild B-obs:->C-obs: M | -0.0/+0.0 | present | PASS |

@@ -35,7 +35,7 @@ The repository is public. Everything needed is in it, except the two real datase
 public sources at pinned commits.
 
 ```bash
-git clone -b claude/exciting-euler-5v1r2l https://github.com/SamarthKamat/AIML-PROJECT.git && cd AIML-PROJECT
+git clone -b main https://github.com/SamarthKamat/AIML-PROJECT.git && cd AIML-PROJECT
 ```
 
 ```bash

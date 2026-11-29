@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage[table]{xcolor}
 \usepackage{url}
 \usepackage{cite}
@@ -188,14 +189,13 @@ and C \SevUnmetC{}k (\SevC{} Cr); C saves \SaveAC{} Cr over A (CI \SaveACl--\Sav
 \emph{Moderate}: C saves \ModSaveAC{} L on the mean but costs \ModACmed{} L \emph{more} in the median replication. \emph{Mild}: C costs
 \MildExtraC{} L more than A in every replication. RQ4a is therefore not supported. In the ablation (500 replications) predicted links cut
 severe impact with the MILP from \AblCobs{} to \AblCpred{} Cr (\AblLinkShare\,\% of C's gain over B) but harmed the rule-based policy
-(\AblBpred{} vs.\ \AblBobs{} Cr), whose hard exclusion leaves no usable alternate. The sensitivity analysis (Table~\ref{tab:sens}) keeps the
-A$-$C saving positive in all \SensN{} severe rows: \SensNdLo--\SensNdHi{} Cr across the 11 cost, capacity, visibility and base rows,
-4.20/3.47 Cr for alternate-failure risk $\times$0.5/$\times$2 (different random stream) and \SensLo/\SensHi{} Cr for 30/90-day outages. For mild
-shocks the saving is $-$0.81 to $-$0.83 L in 13 rows, 0.00 L at 30 days and $-$5.12 L at 90 days. These are one-factor results on one network.
+(\AblBpred{} vs.\ \AblBobs{} Cr), whose hard exclusion leaves no usable alternate. In the sensitivity analysis (Table~\ref{tab:sens}) the severe A$-$C saving stays positive for every factor (\SensNdLo--\SensNdHi{} Cr
+outside duration; \SensLo/\SensHi{} Cr for 30/90-day outages) and the mild saving stays $\le$0: one-factor results on one network.
 
 \input{tables/sens}
 \input{tables/audit}
 \input{tables/prereg}
+\input{tables/guide}
 
 \begin{figure*}[t]\centering\includegraphics[width=0.86\textwidth]{fig_robust.pdf}
 \caption{Two pre-registered multi-network studies (frozen policy, joint parameter draws, 100 CRN replications): severe-shock saving of each arm
@@ -210,12 +210,6 @@ CVaR$_{95}$ in \MwCsevTail\,\%. The base-network attribution did not generalise:
 worlds, although perfect links helped (median \MwEvpi{} Cr); at AP $\approx$0.2, false links over-state dependency and the MILP over-orders.
 An exploratory comparison suggested that the MILP on the \emph{observed} graph beat A in \MwCobsWin\,\% of worlds; this became H5.
 
-\begin{findings}{Key findings (synthetic networks; simulated INR)}
-\textbf{1}~Observed links understate Tier-2/3 exposure \GapTwo$\times$/\GapThree$\times$; LR $>$ XGBoost $\ge$ GNNs; calibration gains are not
-significant. \textbf{2}~The base network's saving from predicted links did not generalise: unverified links hurt in \CfHseven\,\% of new networks.
-\textbf{3}~Confirmed on new data: for severe shocks, recovery optimisation with \emph{known} links beats no intervention (\CfHfiveA\,\% of networks;
-lower tail cost in \CfHfiveB\,\%). \textbf{4}~Verifying candidates did not lower recovery cost; link prediction's value here is exposure mapping.
-\end{findings}
 
 \subsection{Confirmation on 24 New Networks (RQ4d)}
 Table~\ref{tab:prereg} and Fig.~\ref{fig:robust}. \textbf{Confirmed (H5):} under severe shocks the MILP with observed links was cheaper
@@ -238,10 +232,9 @@ The monthly rule D1 showed no operational benefit (cheaper than monitor-only in 
 \section{Discussion}
 \textbf{Relevance and significance.} The study shows \emph{which} part of a network-aware recovery system carries value: optimisation with known links does, confirmed on new networks; predicted links, verified or not, did not lower
 recovery cost, but they reveal where hidden exposure lies (2.1$\times$/10.8$\times$). A single favourable network would have suggested the
-opposite. \textbf{Managerial rule (simulation-based):} for a reported severe shock, run the recovery MILP on the verified supplier map; for mild
-shocks, do nothing; for moderate shocks the rule-based policy is close to best. This rule (R-obs) was near-best on cost and cut tail cost by
-\CfRobsCvar\,\%, but it did not meet our strict criterion and is offered as guidance, not a proven policy. \textbf{Threats to validity.} \emph{Internal:} the authors wrote the generator; pre-registration and
-24 independent worlds reduce, but do not remove, tuning to one network. \emph{Construct:} impact uses illustrative unit costs.
+opposite. \textbf{Managerial guidance} is summarised in Table~\ref{tab:guide}; combined as rule R-obs it was near-best on cost and cut tail cost
+by \CfRobsCvar\,\%, but it missed our strict criterion, so it is guidance, not a proven policy. \textbf{Threats to validity.} \emph{Internal:} the authors wrote the generator; pre-registration and
+48 independent networks reduce, but do not remove, tuning to one network. \emph{Construct:} impact uses illustrative unit costs.
 \emph{External:} all network-level results are synthetic; DataCo and SupplyGraph test components only, and real-world effectiveness is not
 established. \emph{Statistical:} E1 has 223 test positives; the multi-network results rest on one generator family.
 
