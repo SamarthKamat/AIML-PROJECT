@@ -163,6 +163,31 @@ def main():
         rows.append(("Pre-registration committed before multi-world results", "earlier", "earlier" if (tp and tr and tp < tr) else f"{tp} vs {tr}",
                      bool(tp and tr and tp < tr)))
 
+    # confirmation study (pre-registration 2): recompute every quoted number from per-replication rows
+    cfp = EXPERIMENTS / "confirmation" / "sims.csv.gz"
+    if cfp.exists():
+        import subprocess
+        cf = pd.read_csv(cfp)
+        chk("Confirmation: new worlds (seeds 2001-2024)", 24, cf[cf.seed.between(2001, 2024)].seed.nunique())
+        chk("Confirmation: rows = 24 x 3 sev x 6 arms x 100 reps", 43200, len(cf))
+        cg = cf[cf.severity == "Severe"].groupby(["seed", "arm"]).impact
+        cm = cg.mean().unstack()
+        cc = cg.apply(lambda x: float(np.sort(x.values)[95:].mean())).unstack()
+        chk("H5: C-obs cheaper than A, severe (%)", 88, 100 * (cm["C-obs"] < cm["A"]).mean(), tol=0.5, fmt="{:.1f}")
+        chk("H5: C-obs lower CVaR95 than A, severe (%)", 92, 100 * (cc["C-obs"] < cc["A"]).mean(), tol=0.5, fmt="{:.1f}")
+        chk("H6: C-ver500 cheaper than C-obs (%)", 50, 100 * (cm["C-ver500"] < cm["C-obs"]).mean(), tol=0.5, fmt="{:.1f}")
+        chk("H6: C-ver100 cheaper than C-obs (%)", 38, 100 * (cm["C-ver100"] < cm["C-obs"]).mean(), tol=0.5, fmt="{:.1f}")
+        chk("H7: C costlier than C-obs (%)", 96, 100 * (cm["C"] > cm["C-obs"]).mean(), tol=0.5, fmt="{:.1f}")
+        nv = cf[cf.severity == "Severe"].groupby(["seed", "arm"]).n_verified.max().unstack()
+        chk("Confirmed links among top-100 candidates (median)", 37, nv["C-ver100"].median(), tol=0.5, fmt="{:.1f}")
+        chk("Confirmed links among top-500 candidates (median)", 132, nv["C-ver500"].median(), tol=0.5, fmt="{:.1f}")
+        tp2 = subprocess.run(["git", "log", "--diff-filter=A", "--format=%ct", "--", "documentation/robustness/PREREGISTRATION_CONFIRMATION.md"],
+                             cwd=ROOT, capture_output=True, text=True).stdout.split()
+        tr2 = subprocess.run(["git", "log", "--diff-filter=A", "--format=%ct", "--", "experiments/confirmation/sims.csv.gz"],
+                             cwd=ROOT, capture_output=True, text=True).stdout.split()
+        ok2 = bool(tp2 and tr2 and int(tp2[-1]) < int(tr2[-1]))
+        rows.append(("Pre-registration 2 committed before confirmation results", "earlier", "earlier" if ok2 else "NOT earlier", ok2))
+
     # macros vs recomputed (guards against stale numbers.tex)
     mac = dict(re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", (ROOT / "documentation" / "final_report" / "tables" / "numbers.tex").read_text()))
     for k, v in [("SevA", sv["A: No intervention"].mean() / 1e7), ("SevC", sv["C: Optimisation"].mean() / 1e7), ("SaveAC", d.mean() / 1e7),

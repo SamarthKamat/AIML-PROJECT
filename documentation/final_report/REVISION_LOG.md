@@ -1,5 +1,31 @@
 # Final Revision Log (V3): Response to the Second Review (24B-V2, 25.8/30)
 
+## Latest addition: pre-registered confirmation study (study 2)
+
+- **Design.** 24 brand-new networks (seeds 2001–2024, new joint draw, seed 2027). Pre-registered in
+  `documentation/robustness/PREREGISTRATION_CONFIRMATION.md` (commit 141dd62, before running).
+- **New arm.** Verify-then-optimise: check the top-100/500 predicted links and keep only real ones.
+- **Results** (Table VII, Fig. 5):
+
+  | Hypothesis | Result | Verdict |
+  |---|---|---|
+  | **H5** C-obs beats no intervention under severe shocks | cheaper in 88%, lower CVaR95 in 92% | **confirmed** |
+  | **H7** Unverified predicted links hurt | costlier in 96% | **replicated** |
+  | **H6** Verification adds value | 50% / 38% (top 500 / top 100) | **not supported** |
+  | **H8** Severity rules meet the strict criterion | R-obs 54%, R-ver 62% | **not supported** |
+
+  R-obs was still the most frequent best policy (42%), 0.7% above the best in the median network, with 23% lower tail cost than doing
+  nothing.
+- **Paper changes.**
+  - The study-1 exploratory claim is replaced by the confirmed H5.
+  - The recommendation is corrected: link prediction maps hidden exposure; it is not an optimiser input.
+  - New "all pre-registered tests" table.
+  - Fig. 5 now combines both studies.
+  - The study-1 detail table and the ablation table were folded into the text to stay at 6 pages.
+- **Audit.** Extended to **108** numbers. It includes the 43,200 confirmation rows and checks that pre-registration 2 predates its
+  results.
+
+
 Final PDF: `Supply_Chain_Black_Box_IEEE.pdf` (6 pages including references, IEEE two-column). It compiles with no errors, no overfull
 boxes and no undefined references, and all pages were inspected visually.
 

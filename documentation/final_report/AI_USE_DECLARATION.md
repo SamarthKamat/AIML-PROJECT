@@ -14,7 +14,7 @@
 |---|---|---|
 | Development assistant | Claude Code (Anthropic) | Generated most of the source code (data generator, experiments, simulator, MILP, statistics, Flask/React app) and executed the experiments. |
 | Drafting and language | Claude Code (Anthropic) | Drafted the report, slides and viva notes, and revised them after each faculty or peer review. |
-| Debugging and checking | Claude Code (Anthropic) | Debugged code, wrote the 73 verification checks and the 98-item report-number audit, designed and ran the pre-registered multi-world study and the CI workflow, and checked references against publisher and index records. |
+| Debugging and checking | Claude Code (Anthropic) | Debugged code, wrote the 73 verification checks and the 108-item report-number audit, designed and ran both pre-registered multi-network studies and the CI workflow, and checked references against publisher and index records. |
 | Functional component | Google Gemini API | Runtime only: phrases the in-app assistant's answers from tool outputs. Not used to write code or text. Not counted as authorship. |
 
 ## Evidence

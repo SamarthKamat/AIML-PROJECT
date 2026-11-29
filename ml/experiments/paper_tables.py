@@ -415,13 +415,13 @@ def confirmation():
     s1 = json.loads((EXPERIMENTS / "multiworld" / "summary.json").read_text())
     pc = lambda v: f"{100 * v:.0f}\\%"  # noqa: E731
     verdict = lambda ok, yes="confirmed": r"\textbf{" + yes + "}" if ok else "not supported"  # noqa: E731
-    rows = [f"1 & R50 rule meets cost-and-tail criterion & $\\ge$80\\% & {pc(s1['joint']['criterion_share'])} & {verdict(s1['joint']['criterion_met'])}\\\\",
+    rows = [f"1 & R50 meets cost-and-tail criterion & $\\ge$80\\% & {pc(s1['joint']['criterion_share'])} & {verdict(s1['joint']['criterion_met'])}\\\\",
             r"\midrule",
-            f"2 & H5: C-obs cheaper / lower CVaR$_{{95}}$ than A & $\\ge$75\\% & {pc(c['H5']['cobs_cheaper_than_A'])} / {pc(c['H5']['cobs_lower_cvar_than_A'])} & {verdict(c['H5']['passed'])}\\\\",
-            f"2 & H6: verified links (top 500) beat C-obs & $\\ge$60\\% & {pc(c['H6']['ver500_cheaper_than_cobs'])} (top 100: {pc(c['H6']['ver100_cheaper_than_cobs'])}) & {verdict(c['H6']['passed'])}\\\\",
-            f"2 & H7: unverified links cost more than C-obs & $\\ge$60\\% & {pc(c['H7']['C_costlier_than_cobs'])} & {verdict(c['H7']['passed'], 'replicated')}\\\\",
-            f"2 & H8: R-obs meets cost-and-tail criterion & $\\ge$80\\% & {pc(c['H8_R-obs']['criterion_share'])} & {verdict(c['H8_R-obs']['passed'])}\\\\",
-            f"2 & H8: R-ver meets cost-and-tail criterion & $\\ge$80\\% & {pc(c['H8_R-ver']['criterion_share'])} & {verdict(c['H8_R-ver']['passed'])}\\\\"]
+            f"2 & H5 C-obs cheaper / lower CVaR than A & $\\ge$75\\% & {pc(c['H5']['cobs_cheaper_than_A'])} / {pc(c['H5']['cobs_lower_cvar_than_A'])} & {verdict(c['H5']['passed'])}\\\\",
+            f"2 & H6 verified links beat C-obs (top 500/100) & $\\ge$60\\% & {pc(c['H6']['ver500_cheaper_than_cobs'])} / {pc(c['H6']['ver100_cheaper_than_cobs'])} & {verdict(c['H6']['passed'])}\\\\",
+            f"2 & H7 unverified links cost more than C-obs & $\\ge$60\\% & {pc(c['H7']['C_costlier_than_cobs'])} & {verdict(c['H7']['passed'], 'replicated')}\\\\",
+            f"2 & H8 R-obs meets cost-and-tail criterion & $\\ge$80\\% & {pc(c['H8_R-obs']['criterion_share'])} & {verdict(c['H8_R-obs']['passed'])}\\\\",
+            f"2 & H8 R-ver meets cost-and-tail criterion & $\\ge$80\\% & {pc(c['H8_R-ver']['criterion_share'])} & {verdict(c['H8_R-ver']['passed'])}\\\\"]
     tex = (r"""\begin{table}[t]\centering\caption{All pre-registered tests (severe shock unless stated). Study 1: seeds 1001--1024; study 2: 24 new networks (seeds 2001--2024), new joint draws. Result = share of worlds meeting the condition. Hypotheses and thresholds were committed before each run.}\label{tab:prereg}
 \scriptsize\setlength{\tabcolsep}{1.6pt}\begin{tabular}{@{}clrll@{}}\toprule
 St. & Hypothesis & Pass if & Result & Verdict\\\midrule

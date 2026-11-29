@@ -199,3 +199,17 @@ missing SQLite folder broke the tests), which we fixed.
 
 **Q. What is CVaR95?**
 A. The average cost of the worst 5 % of outcomes. It measures downside risk, which matters to a manufacturer facing rare large shocks.
+
+**Q. Isn't "the MILP with observed links works" just a finding you picked after looking at the data?**
+A. It was exploratory in study 1, so we pre-registered it as H5 (commit 141dd62) and tested it on 24 *new* networks. It passed: cheaper
+than no intervention in 88 % and lower tail cost in 92 % of networks (threshold 75 %). That is a confirmed result, not a picked one.
+
+**Q. Your earlier advice was "verify predicted links". Did that hold?**
+A. No. In the confirmation study we added verify-then-optimise arms: checking the top 100 or 500 candidates found a median of 37 or 132
+real links, but did not lower recovery cost (beat the observed-graph MILP in only 38 % / 50 % of networks; H6 failed). Extra true links
+make the MILP more conservative. Link prediction's value here is mapping hidden exposure (2.1x/10.8x), not feeding the optimiser.
+
+**Q. So what should a manager do?**
+A. For a reported severe shock, run the recovery MILP on the verified supplier map; for mild shocks, do nothing; for moderate shocks the
+rule-based response is close to best. This rule (R-obs) was the most frequent best policy and cut tail cost by 23 % vs. doing nothing,
+but it failed our strict 80 % criterion (54 %), so we present it as guidance, not proof.

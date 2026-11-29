@@ -56,7 +56,7 @@ python -m ml.experiments.repro_check && python -m ml.experiments.verify_results 
 
 These steps download DataCo and check its SHA-256 hash, then regenerate the synthetic data and compare it with the committed
 tables (identical). They re-train the primary risk model from scratch and compare its metrics with the committed results. Finally
-they run the 73 result checks, the 98-number report audit and the 35 tests.
+they run the 73 result checks, the 108-number report audit and the 35 tests.
 
 **Independent execution.** The same steps run on GitHub-hosted machines on every push (workflow `reproduce`, badge above). The
 logs and the generated reports are public under the repository's **Actions** tab.
@@ -64,7 +64,8 @@ logs and the generated reports are public under the repository's **Actions** tab
 | What to reproduce | Command | Time (4 CPUs) |
 |---|---|---|
 | Everything (all experiments, figures, database, tests) | `bash run_all.sh` (full requirements incl. PyTorch) | about 1.5 h |
-| Multi-world robustness study (24 networks, pre-registered) | `python -m ml.experiments.multiworld 24 100` | about 1.5 h |
+| Pre-registered study 1 (24 networks) | `python -m ml.experiments.multiworld 24 100` then `python -m ml.experiments.multiworld_analysis` | about 1.5 h |
+| Pre-registered study 2, confirmation (24 new networks) | `SCBB_STUDY=confirm python -m ml.experiments.multiworld 24 100` then `python -m ml.experiments.confirmation_analysis` | about 30 min |
 | Report tables and quoted numbers | `python -m ml.experiments.paper_tables` | seconds |
 
 **Data and access.** Synthetic data (fictional): `datasets/synthetic/` (committed; regenerable with seed 42). Real data:
