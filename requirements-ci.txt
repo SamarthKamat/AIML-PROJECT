@@ -1,0 +1,19 @@
+# CI subset of requirements.txt (no PyTorch: the CI reproduction checks do not train graph models)
+numpy==2.5.4
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.1
+xgboost==3.4.1
+shap==0.54.1
+networkx==3.7
+pulp==2.9.0            # PuLP 4.x has an incompatible API
+matplotlib==3.11.2
+joblib==1.6.0
+flask==3.1.3
+flask-cors==6.0.5
+pyjwt==2.15.0
+sqlalchemy==2.1.8
+pymysql==1.2.4         # MySQL driver (DATABASE_URL=mysql+pymysql://...)
+openpyxl==3.1.5        # Excel uploads
+requests==2.34.2
+pytest==9.2.0

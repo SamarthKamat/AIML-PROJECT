@@ -1,0 +1,44 @@
+# Independent reproduction on GitHub-hosted runners: every push re-generates the synthetic data, re-trains the primary risk model,
+# re-downloads the real data with hash checks and re-runs all verification. Logs are public under the repository's Actions tab.
+name: reproduce
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements-ci.txt
+      - name: Download real datasets at pinned commits (DataCo SHA-256 check)
+        run: bash ml/data_engineering/download_real.sh
+      - name: Regenerate synthetic data (seed 42) and re-train Exp 1 from scratch
+        run: |
+          python -m ml.data_generation.generate_synthetic
+          python -m ml.data_engineering.features_supplier
+          python -m ml.experiments.exp1_supplier_risk
+      - name: Compare regenerated data and re-trained metrics with committed results
+        run: python -m ml.experiments.repro_check
+      - name: Verification checks (73) and report-number audit (87)
+        run: |
+          python -m ml.experiments.verify_results
+          python -m ml.experiments.audit_report_numbers
+      - name: Test suite
+        run: python -m pytest tests -q
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reproduction-reports
+          path: |
+            experiments/REPRODUCTION_CHECK.md
+            experiments/VERIFICATION_REPORT.md
+            experiments/REPORT_NUMBER_AUDIT.md
