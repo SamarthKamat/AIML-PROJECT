@@ -171,3 +171,31 @@ A best for mild) but the severe saving ranges 0.21–7.74 Cr, mostly with outage
 A. A targeted (not systematic) search on 13 Nov 2026 found link prediction (Brintrup 2018; Kosasih & Brintrup 2022) and the value of *true*
 deep-tier visibility in simulation (Taghizadeh et al. 2021), but no study that feeds *predicted* links into a recovery optimiser and separates
 their value with observed/predicted/oracle arms. We state that as a bounded claim.
+
+## Added for the final version (multi-world study, audit, reproducibility)
+
+**Q. Your base network said predicted links produced 88 % of the gain. Why should we believe anything now?**
+A. Because we tested it properly and reported the outcome. We pre-registered a 24-network study (design and decision criterion committed,
+commit 220b84e, before any run). In the 24 independent networks predicted links *raised* severe-shock cost in 88 % of worlds, so the
+base-network attribution was a property of one favourable network. The study was designed to catch this.
+
+**Q. Then what is your recommendation?**
+A. The pre-registered severity rule R50 failed its criterion (8 % of worlds vs. 80 % required), so we do not recommend it. What
+generalised: optimisation lowers severe-shock tail risk (CVaR95 lower than doing nothing in 79 % of worlds). Exploratory result: the MILP
+using only *observed* links beat doing nothing in 92 % of worlds. Guidance: optimise for severe shocks on verified links; use link
+prediction to choose which suppliers to verify.
+
+**Q. Why do predicted links hurt?**
+A. At AP ≈ 0.2, most predicted links are false. False links make alternates look dependent on the failed traders, so the MILP de-rates
+good alternates and over-orders. Perfect links still help (median +₹0.04 crore), so the problem is precision, not the idea.
+
+**Q. What does "frozen policy" mean?**
+A. Same model classes and hyperparameters, re-trained on each world's own data, with no re-selection or tuning. Only the data changes.
+
+**Q. How do you know the repository really reproduces?**
+A. A public GitHub Actions workflow re-runs on GitHub's machines at every push. It regenerates the data (byte-identical), re-trains the
+risk model (identical metrics), and runs 73 checks, a 98-number audit and 35 tests. A fresh anonymous clone also found a real bug (a
+missing SQLite folder broke the tests), which we fixed.
+
+**Q. What is CVaR95?**
+A. The average cost of the worst 5 % of outcomes. It measures downside risk, which matters to a manufacturer facing rare large shocks.

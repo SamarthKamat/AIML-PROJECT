@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 
+import numpy as np
 import pandas as pd
 
 from ml.common.config import EXPERIMENTS, ROOT
@@ -329,12 +330,90 @@ Action & Expected cost (INR '000)\\\midrule
     (OUT / "decision.tex").write_text(tex)
 
 
+def multiworld():
+    mw = EXPERIMENTS / "multiworld"
+    if not (mw / "summary.json").exists():
+        return
+    sm = json.loads((mw / "summary.json").read_text())
+    t = pd.read_csv(mw / "world_policy_table.csv")
+    d = pd.read_csv(mw / "sims.csv.gz")
+    j = t[t.econ == "joint"]
+    mix = j[j.severity.isna()]
+    mmean = mix.pivot(index="seed", columns="policy", values="mean")
+    mcv = mix.pivot(index="seed", columns="policy", values="cvar95")
+    sev = d[(d.econ == "joint") & (d.severity == "Severe")].groupby(["seed", "arm"]).impact
+    smean = sev.mean().unstack()
+    scv = sev.apply(lambda x: float(np.sort(x.values)[95:].mean())).unstack()
+    rows = []
+    lab = {"A": "A none", "B": "B rule, observed", "C": "C MILP, obs.+pred.", "R50": r"R50 (A if $<$50\%, else C)", "R100": r"R100 (C only at 100\%)"}
+    for pol in ["A", "B", "C", "R50", "R100"]:
+        best = 100 * (mmean.idxmin(axis=1) == pol).mean()
+        exc = 100 * (mmean[pol] / mmean.min(axis=1) - 1).median()
+        cvl = 100 * (mcv[pol] <= mcv.min(axis=1) * 1.0001).mean()
+        arm = pol if pol in ("A", "B", "C") else "C"
+        sv_save = "--" if pol in ("A", "R50", "R100") else f"{100 * ((smean['A'] - smean[arm]) / smean['A']).median():+.0f}"
+        sv_win = "--" if pol in ("A", "R50", "R100") else f"{100 * (smean[arm] < smean['A']).mean():.0f}"
+        sv_cv = "--" if pol in ("A", "R50", "R100") else f"{100 * (scv[arm] < scv['A']).mean():.0f}"
+        rows.append(f"{lab[pol]} & {best:.0f} & {exc:.1f} & {cvl:.0f} & {sv_save} & {sv_win} & {sv_cv}\\\\")
+    arm = "C-obs"
+    rows.append(r"\midrule " + f"C-obs MILP, observed$^\\ast$ & -- & -- & -- & {100 * ((smean['A'] - smean[arm]) / smean['A']).median():+.0f} & {100 * (smean[arm] < smean['A']).mean():.0f} & {100 * (scv[arm] < scv['A']).mean():.0f}\\\\")
+    arm = "C-oracle"
+    rows.append(f"C-oracle MILP, true graph & -- & -- & -- & {100 * ((smean['A'] - smean[arm]) / smean['A']).median():+.0f} & {100 * (smean[arm] < smean['A']).mean():.0f} & {100 * (scv[arm] < scv['A']).mean():.0f}\\\\")
+    tex = (r"""\begin{table}[t]\centering\caption{Pre-registered multi-world test: 24 independently generated networks, each with a joint Latin-hypercube draw of visibility and economic parameters; frozen policy; 100 CRN replications per cell. Mixture = equal-weight mild/moderate/severe. Best\% = share of worlds with lowest expected cost; Excess = median \% above the best policy; Tail = share of worlds with the lowest CVaR$_{95}$. Severe: median saving vs.\ A (\%), share of worlds cheaper than A, share with lower CVaR$_{95}$ than A. $^\ast$Exploratory (not pre-registered).}\label{tab:mw}
+\scriptsize\setlength{\tabcolsep}{1.9pt}\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & \multicolumn{3}{c}{Severity mixture} & \multicolumn{3}{c}{Severe shock}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Policy & Best\% & Excess & Tail\% & Save\% & Win\% & Tail\%\\\midrule
+""" + "\n".join(rows) + r"""
+\bottomrule\end{tabular}\end{table}""")
+    (OUT / "multiworld.tex").write_text(tex)
+    a, w, tb = sm["audit_base"], sm["audit_worlds"], sm["timing_base_severe"]
+    pct = lambda v: f"{100 * v:.1f}\\%"  # noqa: E731
+    d1b = 100 * (a["d1_policy"] - a["d1_monitor"]) / a["d1_monitor"]
+    rows = [r"\multicolumn{3}{@{}l}{\textit{Risk that drives actions (Platt-calibrated XGBoost, test months)}}\\",
+            f"ECE, all suppliers & {a['ece']:.3f} & {w['ece_median']:.3f}\\\\",
+            f"ECE, cocoa-chain alternates & {a['alt_ece']:.3f} & {w['alt_ece_median']:.3f}\\\\",
+            f"Alternates: predicted vs.\\ realised rate & {pct(a['alt_mean_q'])} vs.\\ {pct(a['alt_prevalence'])} & {pct(w['alt_mean_q_median'])} vs.\\ {pct(w['alt_prev_median'])}\\\\",
+            f"Worlds where alternates are under-predicted & -- & {100 * w['alt_underpredicted_share']:.0f}\\%\\\\",
+            r"\midrule\multicolumn{3}{@{}l}{\textit{Decision timing, severe shock (day of horizon; medians)}}\\",
+            f"Detection / C first order / C first delivery & {tb['detection_day']} / {tb['first_order_day_median']:.0f} / {tb['first_delivery_day_median']:.0f} & --\\\\",
+            f"B first delivery (standard transport) & {tb['B_first_delivery_day_median']:.0f} & --\\\\",
+            f"First shortage without intervention (A) & {tb['A_first_shortage_day_median']:.0f} & --\\\\",
+            f"C delivers before A's first shortage & {100 * tb['share_delivery_before_shortage']:.0f}\\% of reps & --\\\\",
+            r"\midrule\multicolumn{3}{@{}l}{\textit{Monthly action rule D1 vs.\ monitor-only (realised, test months)}}\\",
+            f"Cost change of D1 & {d1b:+.1f}\\% & {w['d1_vs_monitor_pct_median']:+.1f}\\% (median)\\\\",
+            f"Worlds where D1 is cheaper & -- & {100 * w['d1_better_share']:.0f}\\%\\\\",
+            f"Perfect-foresight bound below D1 & {100 * (a['d1_policy'] - a['d1_oracle']) / a['d1_oracle']:.0f}\\% & {w['d1_gap_to_oracle_pct_median']:.0f}\\% (median)\\\\"]
+    tex = (r"""\begin{table}[t]\centering\caption{Prediction-to-action audit: base network (seed 42) and median over the 24 worlds. The simulator draws alternates' failures from the same calibrated risk, so under-prediction is tested separately by the $\times$0.5/$\times$2 risk rows of Table~\ref{tab:sens}.}\label{tab:audit}
+\scriptsize\setlength{\tabcolsep}{2pt}\begin{tabular}{@{}lll@{}}\toprule
+Audit item & Base network & 24 worlds\\\midrule
+""" + "\n".join(rows) + r"""
+\bottomrule\end{tabular}\end{table}""")
+    (OUT / "audit.tex").write_text(tex)
+    e = sm["exploratory_not_preregistered"]["joint"]["Severe"]
+    m = dict(MwN=str(sm["n_worlds"]), MwCrit=f"{100 * sm['joint']['criterion_share']:.0f}", MwBbest=f"{100 * sm['joint']['mixture_best_share'].get('B', 0):.0f}",
+             MwCsevWin=f"{100 * sm['joint']['severity']['Severe']['share_C_cheaper']:.0f}", MwCsevSave=f"{sm['joint']['severity']['Severe']['median_saving_pct']:.0f}",
+             MwCsevTail=f"{100 * sm['joint']['severity']['Severe']['share_C_lower_cvar']:.0f}",
+             MwCmodWin=f"{100 * sm['joint']['severity']['Moderate']['share_C_cheaper']:.0f}",
+             MwVplNeg=f"{100 * (1 - sm['joint']['links']['vpl_positive_share']):.0f}", MwVpl=f"{-sm['joint']['links']['vpl_median_cr']:.2f}",
+             MwEvpi=f"{sm['joint']['links']['evpi_median_cr']:.2f}", MwVplBase=f"{100 * (1 - sm['base']['links']['vpl_positive_share']):.0f}",
+             MwCobsWin=f"{100 * e['cobs_beats_A_share']:.0f}", MwCobsB=f"{100 * e['cobs_beats_B_share']:.0f}", MwCobsTail=f"{100 * e['cobs_lower_cvar_than_A_share']:.0f}",
+             MwCobsBest=f"{100 * e['cobs_cheapest_share']:.0f}",
+             MwRho=f"{sm['exploratory_not_preregistered']['joint']['spearman_saving_vs_A_impact']:.2f}",
+             MwHi=f"{100 * sm['exploratory_not_preregistered']['joint']['C_beats_A_share_high_exposure']:.0f}",
+             MwLo=f"{100 * sm['exploratory_not_preregistered']['joint']['C_beats_A_share_low_exposure']:.0f}",
+             MwCritBase=f"{100 * sm['base']['criterion_share']:.0f}", MwAltUnder=f"{100 * sm['audit_worlds']['alt_underpredicted_share']:.0f}",
+             MwDone=f"{100 * sm['audit_worlds']['d1_better_share']:.0f}")
+    with open(OUT / "numbers.tex", "a") as f:
+        f.write("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in m.items()))
+
+
 if __name__ == "__main__":
     macros()
     stats_macros()
     stats_table()
     ablation_table()
     sens_table()
+    multiworld()
     decision()
     exp1()
     graph()

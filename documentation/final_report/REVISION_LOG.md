@@ -1,69 +1,49 @@
-# Final Revision Log: Supply Chain Black Box IEEE Report
+# Final Revision Log (V3): Response to the Second Review (24B-V2, 25.8/30)
 
-Final PDF: `Supply_Chain_Black_Box_IEEE.pdf` (6 pages, IEEE two-column). It compiles with no errors, no overfull boxes and no undefined
-references. All six pages were inspected visually.
+Final PDF: `Supply_Chain_Black_Box_IEEE.pdf` (6 pages including references, IEEE two-column). It compiles with no errors, no overfull
+boxes and no undefined references, and all pages were inspected visually.
 
-## 1. Changes implemented
+## Response to each priority action
 
-| # | Area | Change |
+| Review item | What was done | Evidence |
 |---|---|---|
-| 1 | Figure 4 | The reviewed PDF had been built with an older `fig_scenarios.pdf`, so its charts did not match the caption. Figure 4 now shows exactly the requested panels from the same 500-replication data: (a) mean financial impact, (b) unmet demand, (c) minimum service level, (d) cheapest policy. 95% CI bars are on (a) and (b). It uses the requested caption, plus one sentence explaining the error bars. Ablation and sensitivity results remain in Tables VII and VIII. |
-| 2 | Cross-references | Section III-G now cites Table VIII instead of "Fig. 4d". Figs. 1, 2 and 4 and Table VI were never cited in the text; citations were added. "Eq. 2" was hard-coded and is now `\eqref`. All 8 tables, 4 figures and labelled equations resolve. |
-| 3 | AI disclosure | Rewritten to be concise and accurate (see section 3 below). No percentage is claimed. |
-| 4 | Numerical error | "196 validation checks" was wrong; the validation report shows 178 (176 per-table checks across 14 tables + 2 cross-table checks). Corrected in the text, Fig. 1, the slides, `TEST_REPORT.md` and the pipeline diagram. |
-| 5 | Numerical clarification | Link-prediction AP 0.227 / P@100 0.32 are 5-seed means. The single list used downstream (seed 0) has AP 0.220 / P@100 0.29. Both are now reported (Table V caption and text), and the A2 AP shows ± sd. |
-| 6 | Deployment claim | "MySQL" deployment corrected: the Render deployment uses SQLite; MySQL is supported. |
-| 7 | Reproducibility claim | "Both datasets with hash checks" corrected to: both downloaded at pinned commits, DataCo SHA-256 checked (SupplyGraph has no hash check). The report now states that DataCo comes from a pinned public mirror of the Mendeley V5 file. |
-| 8 | Abbreviations | Expanded at first use: FMCG, INR, MILP, ML, GNN, OR/MS, AP, ECE, LR, ROC-AUC, PR-AUC, MLP, CI, CM, SHAP. |
-| 9 | References | • Platt: book editors added.<br>• Hamilton: unverifiable page range removed; venue given as *Advances in Neural Information Processing Systems 30 (NIPS)*.<br>• Brintrup 2020: DOI added.<br>• Wasi: workshop venue added.<br>• ICLR venue names expanded.<br>• Title capitalisation fixed. |
-| 10 | Wording | Shortened without removing any limitation, disclosure or result. |
+| **1.** Table VIII heading used "C−A saving" against an A−C convention; reconcile ranges with every row | • Column renamed to "A−C saving" for both severe (Cr) and mild (L); caption defines the sign (positive = C cheaper).<br>• The text now enumerates every row: 2.58–4.35 Cr across the 11 cost/capacity/visibility/base rows; 4.20/3.47 Cr for alternate-failure ×0.5/×2 (different random stream); 0.21/7.74 Cr for 30/90-day outages.<br>• Mild column: −0.81 to −0.83 L in 13 rows, 0.00 L at 30 days, −5.12 L at 90 days. | Table VI in the paper; `tables/sens.tex` |
+| **2.** Test the frozen policy on independently generated networks with jointly varied economic/structural parameters; report expected cost and downside risk before recommending a severity rule | **New pre-registered study.**<br>• Design: 24 networks (seeds 1001–1024); joint Latin-hypercube draws of visibility, overhead, penalty, interruption, duration, spare capacity and alternate risk; frozen policy; 100 CRN replications; 72,000 simulations.<br>• Outcomes: expected cost and CVaR95.<br>• Decision criterion fixed in advance. | `documentation/robustness/PREREGISTRATION.md` (commit 220b84e, before any run); `ml/experiments/multiworld*.py`; `experiments/multiworld/` |
+| **3.** Prediction-to-action audit (alternate-risk calibration, decision timing); keep the real-vs-simulated distinction | **New Table VIII.**<br>• Alternate-risk calibration in the base network and across 24 worlds.<br>• Decision timing: detection, order and delivery days vs the first shortage.<br>• Monthly rule D1 back-tested across 24 worlds.<br>• The real-vs-simulated distinction is kept throughout. | `experiments/prediction_action/`, `experiments/multiworld/summary.json` |
+| Reproducibility: "documented routes, not independently executed"; link must open without sign-in | • Public GitHub Actions workflow re-runs the pipeline on GitHub-hosted machines at every push. It downloads and hash-checks DataCo, regenerates the synthetic data (byte-identical), re-trains E1 (identical metrics), and runs 73 checks, the 98-number audit and 35 tests.<br>• A fresh anonymous clone was tested: it found and fixed a real bug (tests failed in a fresh clone because a gitignored SQLite folder was missing).<br>• Exact version pins; README "Reproduce in 10 minutes" section.<br>• Repository confirmed public (HTTP 200 without credentials). | CI run [46260943827](https://github.com/SamarthKamat/AIML-PROJECT/actions/runs/46260943827) (14/14, 73/73, 87/87 at that commit, 35/35); `experiments/REPRODUCTION_CHECK.md` |
+| Achievement: monthly mitigation rule shows no operational benefit | Back-tested across 24 worlds: cheaper than monitor-only in 54% of worlds, median −0.3%. Reported as no demonstrated benefit. | Table VIII |
+| Technical quality: one network, one-factor sensitivity | Addressed by the 24-world joint-draw study. | Table VII, Fig. 5 |
 
-## 2. Numerical checks completed
+## What the new study found (pre-registered outcomes, joint draws)
 
-- `experiments/REPORT_NUMBER_AUDIT.md`: **87/87 pass.** Every value is recomputed from raw data, saved models or per-replication results,
-  not from the paper's macros. Covered:
-  - supplier and link counts: 500 suppliers; 120/200/180 by tier; 1,500 links; 461 observed; 1,039 hidden; 69.3% hidden; 501 graph nodes;
-  - disruptions: 1,048, of which 782 qualifying;
-  - E1 test set: 3,000 supplier-months, 223 positives, prevalence 7.43%;
-  - E1 models: LR ROC-AUC 0.666; XGBoost ROC-AUC 0.626 and PR-AUC 0.122; ECE 0.020→0.010; tree ECE 0.037→0.011;
-  - link prediction: A2 candidates 8,863, base rate 0.117, AP (5-seed mean and seed-0);
-  - exposure gap: 2.1× (Tier-2) and 10.8× (Tier-3);
-  - severe shock: 4.72 / 3.98 / 1.16 crore for A / B / C; savings of 3.56 and 2.82 crore; 75% reduction;
-  - moderate shock: mean +16.7 L, median −11.8 L; mild shock: +0.82 L extra cost in 100% of replications;
-  - ablation: 3.64 / 1.21 / 4.73 crore; 2.48 crore from predicted links; 88% share; 0.34 crore from the MILP alone;
-  - every p and Holm p in Table IV, every severe sensitivity CI in Table VIII, and every printed Table VII contrast;
-  - macros vs recomputation.
-- `experiments/VERIFICATION_REPORT.md`: **73/73 pass.** Covers splits, prevalence, AUCs, confusion matrices, CRN integrity, impact components,
-  and confirms the ablation arms reproduce A/B/C exactly.
-- `pytest tests`: **35 passed.**
-- Counts in Fig. 1 verified against the code:
-  - 22 database tables (`backend/database_schema.sql`);
-  - 12 frontend pages;
-  - 31 API routes (29 blueprint routes + `/api/health` + `/api/docs`);
-  - 9 assistant tools;
-  - 35 tests.
-- `download_real.sh` was re-run on 13 Nov 2026: both repositories cloned at their pinned commits, and the DataCo SHA-256 check returned OK.
-- Repository: public, default branch `claude/exciting-euler-5v1r2l` (checked through the GitHub API).
+- **R50 not recommended.** The severity rule met its criterion in **8%** of worlds (target 80%).
+- **Cost–risk trade-off.**
+  - The rule-based policy B had the lowest expected cost over the severity mix in **67%** of worlds.
+  - The optimisation policies had the lowest tail cost (CVaR95) most often (C: 71%).
+- **Severe shocks:** C was cheaper than A in **46%** of worlds but had lower CVaR95 in **79%**.
+- **Base-network attribution did not generalise.**
+  - Predicted links raised severe-shock cost in **88%** of worlds (median ₹0.28 crore).
+  - Perfect link knowledge still helped (median ₹0.04 crore).
+- **Exploratory (labelled, not pre-registered).** The MILP using only observed links beat A in **92%** and B in **79%** of worlds for
+  severe shocks, with lower CVaR95 than A in 92%.
+- **Paper's recommendation, revised accordingly:** optimise for severe shocks on verified links; use link prediction to choose which
+  suppliers to verify, not as optimiser input.
 
-## 3. AI-use declaration and evidence
+## Other changes
 
-See `AI_USE_DECLARATION.md`. In summary, all 12 git commits were created in Claude Code sessions (each has a `Co-Authored-By: Claude`
-trailer), so the evidence does **not** support "limited assistance" or "below 20%". The declaration states the actual extent and
-separates out the Gemini API as a runtime component. It also explains how the authors can genuinely reduce AI dependence and then update
-the declaration.
+- **Paper restructured to fit 6 pages:**
+  - RQ4c added to the research map.
+  - New Table VII (multi-world), Table VIII (audit) and Fig. 5.
+  - The link-prediction table and the wide nine-scenario table were folded into the text, with their numbers kept.
+  - Related-work table condensed.
+- **Figure 4** shows impact, unmet demand, minimum service and cheapest policy, with the requested caption.
+- **Report-number audit** extended from 87 to **98** checks: multi-world numbers recomputed from 72,000 raw rows, and the
+  pre-registration timing checked from git history.
+- **README:** reproduction section, CI badge, data-access steps.
+- **AI-use declaration** updated (still accurate; see `AI_USE_DECLARATION.md`, including the course-policy note).
 
-## 4. Items not independently verifiable from this environment
+## Not verifiable from this environment
 
-- **Live site.** This session's network blocks `onrender.com`, so the page could not be opened here. The Render API reports the deploy of
-  commit `d9a7f5e` as **live**, and the same Docker build was tested locally.
-- **Full `run_all.sh`.** A complete end-to-end re-run (including GNN training) was not repeated for this revision. Individual stages and
-  all reported numbers were re-checked as listed above.
-- **References.**
-  - Hendricks & Singhal (2005) DOI: not confirmed, so no DOI is printed.
-  - Platt (1999): the book is dated 1999 by some sources and 2000 by others; 1999 and pp. 61–74 (the conventional citation) are kept.
-  - XGBoost: the end page (794) was not shown by the search results; it is the standard citation.
-  - Crossref was unreachable from this environment; references were checked against publisher, RePEc/IDEAS, arXiv, DBLP and
-    Mendeley records.
-- **Institutional AI policy.** This environment cannot see the institution's policy. The authors must confirm that the declaration
-  complies with it.
-- **Provenance.** "No earlier project of the authors was reused" is an author declaration; only the authors can confirm it.
+- **Live Render site:** this environment's network blocks `onrender.com`.
+- **Exploratory findings:** they need their own pre-registered confirmation.
+- **Course AI-content limit:** the 20% limit in the template is not met on the git evidence. See `AI_USE_DECLARATION.md`.

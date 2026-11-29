@@ -1,0 +1,18 @@
+\begin{table}[t]\centering\caption{Prediction-to-action audit: base network (seed 42) and median over the 24 worlds. The simulator draws alternates' failures from the same calibrated risk, so under-prediction is tested separately by the $\times$0.5/$\times$2 risk rows of Table~\ref{tab:sens}.}\label{tab:audit}
+\scriptsize\setlength{\tabcolsep}{2pt}\begin{tabular}{@{}lll@{}}\toprule
+Audit item & Base network & 24 worlds\\\midrule
+\multicolumn{3}{@{}l}{\textit{Risk that drives actions (Platt-calibrated XGBoost, test months)}}\\
+ECE, all suppliers & 0.010 & 0.012\\
+ECE, cocoa-chain alternates & 0.022 & 0.021\\
+Alternates: predicted vs.\ realised rate & 6.7\% vs.\ 8.5\% & 7.0\% vs.\ 8.3\%\\
+Worlds where alternates are under-predicted & -- & 83\%\\
+\midrule\multicolumn{3}{@{}l}{\textit{Decision timing, severe shock (day of horizon; medians)}}\\
+Detection / C first order / C first delivery & 2 / 2 / 7 & --\\
+B first delivery (standard transport) & 45 & --\\
+First shortage without intervention (A) & 78 & --\\
+C delivers before A's first shortage & 100\% of reps & --\\
+\midrule\multicolumn{3}{@{}l}{\textit{Monthly action rule D1 vs.\ monitor-only (realised, test months)}}\\
+Cost change of D1 & +1.2\% & -0.3\% (median)\\
+Worlds where D1 is cheaper & -- & 54\%\\
+Perfect-foresight bound below D1 & 44\% & 38\% (median)\\
+\bottomrule\end{tabular}\end{table}

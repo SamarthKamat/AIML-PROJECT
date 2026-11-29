@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history: the audit checks that the pre-registration predates the multi-world results
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -27,7 +29,7 @@ jobs:
           python -m ml.experiments.exp1_supplier_risk
       - name: Compare regenerated data and re-trained metrics with committed results
         run: python -m ml.experiments.repro_check
-      - name: Verification checks (73) and report-number audit (87)
+      - name: Verification checks (73) and report-number audit (98)
         run: |
           python -m ml.experiments.verify_results
           python -m ml.experiments.audit_report_numbers

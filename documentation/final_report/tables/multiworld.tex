@@ -1,0 +1,12 @@
+\begin{table}[t]\centering\caption{Pre-registered multi-world test: 24 independently generated networks, each with a joint Latin-hypercube draw of visibility and economic parameters; frozen policy; 100 CRN replications per cell. Mixture = equal-weight mild/moderate/severe. Best\% = share of worlds with lowest expected cost; Excess = median \% above the best policy; Tail = share of worlds with the lowest CVaR$_{95}$. Severe: median saving vs.\ A (\%), share of worlds cheaper than A, share with lower CVaR$_{95}$ than A. $^\ast$Exploratory (not pre-registered).}\label{tab:mw}
+\scriptsize\setlength{\tabcolsep}{1.9pt}\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & \multicolumn{3}{c}{Severity mixture} & \multicolumn{3}{c}{Severe shock}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Policy & Best\% & Excess & Tail\% & Save\% & Win\% & Tail\%\\\midrule
+A none & 12 & 10.9 & 8 & -- & -- & --\\
+B rule, observed & 67 & 0.0 & 21 & +15 & 83 & 83\\
+C MILP, obs.+pred. & 4 & 27.9 & 71 & -12 & 46 & 79\\
+R50 (A if $<$50\%, else C) & 0 & 27.1 & 71 & -- & -- & --\\
+R100 (C only at 100\%) & 17 & 15.9 & 67 & -- & -- & --\\
+\midrule C-obs MILP, observed$^\ast$ & -- & -- & -- & +21 & 92 & 92\\
+C-oracle MILP, true graph & -- & -- & -- & +34 & 88 & 92\\
+\bottomrule\end{tabular}\end{table}

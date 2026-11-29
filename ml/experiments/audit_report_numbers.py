@@ -123,6 +123,46 @@ def main():
         tok = f"{r['mean_saving'] / 1e5:+.1f}/{r['median'] / 1e5:+.1f}"
         rows.append((f"Table VII contrast {r['severity']} {r['first'][:6]}->{r['second'][:8]}", tok, "present" if tok in tex["ablation"] else "MISSING", tok in tex["ablation"]))
 
+    # multi-world study: recompute quoted numbers directly from per-replication results
+    mw = EXPERIMENTS / "multiworld"
+    if (mw / "sims.csv.gz").exists():
+        import subprocess
+        sm = pd.read_csv(mw / "sims.csv.gz")
+        chk("Multi-world: independent worlds", 24, sm.seed.nunique())
+        chk("Multi-world: rows = 24 worlds x 2 econ x 3 sev x 5 arms x 100 reps", 72000, len(sm))
+        j = sm[sm.econ == "joint"]
+        g = j.groupby(["seed", "severity", "arm"]).impact.mean().unstack()
+        wsv, wmd = g.xs("Severe", level="severity"), g.xs("Moderate", level="severity")
+        wmi = g.xs("Mild", level="severity")
+        chk("Multi-world: C cheaper than A, severe (%)", 46, 100 * (wsv["C"] < wsv["A"]).mean(), tol=0.5, fmt="{:.1f}")
+        chk("Multi-world: C cheaper than A, moderate (%)", 8, 100 * (wmd["C"] < wmd["A"]).mean(), tol=0.5, fmt="{:.1f}")
+        chk("Multi-world: predicted links raise severe cost (% of worlds)", 88, 100 * (wsv["C-obs"] - wsv["C"] <= 0).mean(), tol=0.5, fmt="{:.1f}")
+        chk("Multi-world: C-obs cheaper than A, severe (%)", 92, 100 * (wsv["C-obs"] < wsv["A"]).mean(), tol=0.5, fmt="{:.1f}")
+        chk("Multi-world: C-obs cheaper than B, severe (%)", 79, 100 * (wsv["C-obs"] < wsv["B"]).mean(), tol=0.5, fmt="{:.1f}")
+        # pre-registered mixture criterion for R50, recomputed from scratch
+        rules = {"A": "AAA", "B": "BBB", "C": "CCC", "R50": "ACC", "R100": "AAC"}
+        mean, cv = {}, {}
+        for pol, r in rules.items():
+            vals = {}
+            for seed, w in j.groupby("seed"):
+                pooled = np.concatenate([w[(w.severity == sev) & (w.arm == a)].sort_values("rep").impact.values
+                                         for sev, a in zip(["Mild", "Moderate", "Severe"], r)])
+                vals[seed] = (pooled.mean(), np.sort(pooled)[int(np.floor(0.95 * len(pooled))):].mean())
+            mean[pol] = pd.Series({k: v[0] for k, v in vals.items()})
+            cv[pol] = pd.Series({k: v[1] for k, v in vals.items()})
+        M, CV = pd.DataFrame(mean), pd.DataFrame(cv)
+        crit = (M["R50"] <= 1.02 * M.min(axis=1)) & (CV["R50"] < CV["A"])
+        chk("Multi-world: R50 meets pre-registered criterion (% of worlds)", 8, 100 * crit.mean(), tol=0.5, fmt="{:.1f}")
+        chk("Multi-world: B lowest mixture expected cost (% of worlds)", 67, 100 * (M.idxmin(axis=1) == "B").mean(), tol=0.5, fmt="{:.1f}")
+        chk("Multi-world: mild, C never cheaper than A (% of worlds C cheaper)", 0, 100 * (wmi["C"] < wmi["A"]).mean(), tol=0.5, fmt="{:.1f}")
+        # pre-registration committed before any multi-world result
+        def first_commit(path):
+            out = subprocess.run(["git", "log", "--diff-filter=A", "--format=%ct", "--", path], cwd=ROOT, capture_output=True, text=True).stdout.split()
+            return int(out[-1]) if out else None
+        tp, tr = first_commit("documentation/robustness/PREREGISTRATION.md"), first_commit("experiments/multiworld/sims.csv.gz")
+        rows.append(("Pre-registration committed before multi-world results", "earlier", "earlier" if (tp and tr and tp < tr) else f"{tp} vs {tr}",
+                     bool(tp and tr and tp < tr)))
+
     # macros vs recomputed (guards against stale numbers.tex)
     mac = dict(re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", (ROOT / "documentation" / "final_report" / "tables" / "numbers.tex").read_text()))
     for k, v in [("SevA", sv["A: No intervention"].mean() / 1e7), ("SevC", sv["C: Optimisation"].mean() / 1e7), ("SaveAC", d.mean() / 1e7),

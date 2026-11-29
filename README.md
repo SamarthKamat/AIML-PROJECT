@@ -56,7 +56,7 @@ python -m ml.experiments.repro_check && python -m ml.experiments.verify_results 
 
 These steps download DataCo and check its SHA-256 hash, then regenerate the synthetic data and compare it with the committed
 tables (identical). They re-train the primary risk model from scratch and compare its metrics with the committed results. Finally
-they run the 73 result checks, the 87-number report audit and the 35 tests.
+they run the 73 result checks, the 98-number report audit and the 35 tests.
 
 **Independent execution.** The same steps run on GitHub-hosted machines on every push (workflow `reproduce`, badge above). The
 logs and the generated reports are public under the repository's **Actions** tab.
