@@ -20,14 +20,17 @@ import pandas as pd
 
 from ml.common.config import EXPERIMENTS, ROOT
 
-OUT = EXPERIMENTS / "multiworld"
+CONFIRM = os.environ.get("SCBB_STUDY") == "confirm"   # second, pre-registered confirmation study (new seeds, new draws)
+OUT = EXPERIMENTS / ("confirmation" if CONFIRM else "multiworld")
 WORK = Path(os.environ.get("SCBB_WORLDS", ROOT / ".worlds"))
+SEED0, LHS_SEED = (2001, 2027) if CONFIRM else (1001, 2026)
 RANGES = dict(obs_t2=(0.25, 0.65), obs_t3=(0.05, 0.30), overhead=(0, 50000), penalty=(0.05, 0.30), interruption=(25000, 150000),
               duration=(30, 90), spare_mult=(0.5, 1.5), risk_mult=(0.5, 2.0))
 BASE = dict(obs_t2=0.45, obs_t3=0.15, overhead=25000, penalty=0.15, interruption=75000, duration=60, spare_mult=1.0, risk_mult=1.0)
 
 
-def lhs(n, seed=2026):
+def lhs(n, seed=None):
+    seed = LHS_SEED if seed is None else seed
     rng = np.random.default_rng(seed)
     cols = {}
     for k, (lo, hi) in RANGES.items():
@@ -35,7 +38,7 @@ def lhs(n, seed=2026):
         v = lo + u * (hi - lo)
         cols[k] = np.round(v).astype(int) if k in ("overhead", "interruption", "duration") else np.round(v, 4)
     d = pd.DataFrame(cols)
-    d.insert(0, "seed", np.arange(1001, 1001 + n))
+    d.insert(0, "seed", np.arange(SEED0, SEED0 + n))
     return d
 
 
@@ -66,8 +69,11 @@ def run_world(args):
     sh([py, "-m", "ml.experiments.multiworld_sim", "--audit"], w, env, log)
     base_econ = {k: BASE[k] for k in ("overhead", "penalty", "interruption", "duration", "spare_mult", "risk_mult")}
     joint_econ = {k: (float(row[k]) if k in ("penalty", "spare_mult", "risk_mult") else int(row[k])) for k in base_econ}
-    sh([py, "-m", "ml.experiments.multiworld_sim", "--tag", "base", "--reps", str(reps), "--econ", json.dumps(base_econ)], w, env, log)
-    sh([py, "-m", "ml.experiments.multiworld_sim", "--tag", "joint", "--reps", str(reps), "--econ", json.dumps(joint_econ)], w, env, log)
+    if CONFIRM:
+        sh([py, "-m", "ml.experiments.multiworld_sim", "--tag", "joint", "--confirm", "--reps", str(reps), "--econ", json.dumps(joint_econ)], w, env, log)
+    else:
+        sh([py, "-m", "ml.experiments.multiworld_sim", "--tag", "base", "--reps", str(reps), "--econ", json.dumps(base_econ)], w, env, log)
+        sh([py, "-m", "ml.experiments.multiworld_sim", "--tag", "joint", "--reps", str(reps), "--econ", json.dumps(joint_econ)], w, env, log)
     return str(w)
 
 

@@ -23,11 +23,27 @@ from ml.simulation.cascade import CascadeSimulator, Disruption, load_network
 from ml.simulation.policies import NoIntervention, Optimised, RuleBased
 
 ARMS = [("A", "A", "observed"), ("B", "B", "observed"), ("C", "C", "predicted"), ("C-obs", "C", "observed"), ("C-oracle", "C", "oracle")]
+# confirmation study (PREREGISTRATION_CONFIRMATION.md): verify-then-optimise arms replace the oracle arm
+ARMS_CONFIRM = [("A", "A", "observed"), ("B", "B", "observed"), ("C", "C", "predicted"), ("C-obs", "C", "observed"),
+                ("C-ver100", "C", "verified100"), ("C-ver500", "C", "verified500")]
+
+
+def verified_graph(observed: pd.DataFrame, k: int) -> pd.DataFrame:
+    """Verify-then-optimise: procurement checks the top-k predicted links; the confirmed ones (ground-truth hidden edges among them)
+    are added to the known graph with their true dependency shares. False candidates are discarded."""
+    rel = pd.read_csv(SYN / "supplier_relationships.csv")
+    cand = pd.read_csv(EXPERIMENTS / "exp2a_link_prediction" / "candidate_links.csv").sort_values("rank").head(k)
+    pairs = {frozenset(p) for p in zip(cand.node_a, cand.node_b)}
+    hidden = rel[rel.visibility != "observed"]
+    hit = hidden[[frozenset(p) in pairs for p in zip(hidden.supplier_id, hidden.buyer_id)]].copy()
+    hit["visibility"] = "verified"
+    return pd.concat([observed, hit], ignore_index=True)
 ECON_KEYS = {"overhead": "recovery_management_cost_per_day_inr", "penalty": "shortage_penalty_pct_of_price",
              "interruption": "production_interruption_cost_per_plant_day_inr", "duration": "nominal_disruption_duration_days"}
 
 
-def simulate(econ: dict, reps: int):
+def simulate(econ: dict, reps: int, arms=None):
+    arms = arms or ARMS
     A = copy.deepcopy(load_assumptions())
     for k, key in ECON_KEYS.items():
         if k in econ:
@@ -39,11 +55,13 @@ def simulate(econ: dict, reps: int):
     risk = S.latest_risk(net)
     true_risk = (risk * float(econ.get("risk_mult", 1.0))).clip(0, 1)
     observed, predicted = S.knowledge_graphs(net)
-    g = dict(observed=observed, predicted=predicted, oracle=pd.read_csv(SYN / "supplier_relationships.csv"))
+    g = dict(observed=observed, predicted=predicted, oracle=pd.read_csv(SYN / "supplier_relationships.csv"),
+             verified100=verified_graph(observed, 100), verified500=verified_graph(observed, 500))
+    n_verified = {k: int((v.visibility == "verified").sum()) for k, v in g.items() if k.startswith("verified")}
     subs = pd.read_csv(SYN / "material_substitutes.csv")
     rows = []
     for sev_name, sev in S.SEVERITIES.items():
-        for label, kind, gk in ARMS:
+        for label, kind, gk in arms:
             for r in range(reps):
                 draws = sim.make_draws(np.random.default_rng(A["base_seed"] + r), alt_risk=true_risk)
                 rep = dict(supplier_ids=disrupted, severity=sev)
@@ -58,7 +76,7 @@ def simulate(econ: dict, reps: int):
                                  min_service=m["min_service_level"], first_shortage_day=int(short[0]) if len(short) else -1,
                                  first_order_day=int(min(d["day"] for d in dec)) if dec else -1,
                                  first_delivery_day=int(min(o["first_delivery_day"] for o in log)) if log else -1,
-                                 detection_day=int(A["detection_day"])))
+                                 detection_day=int(A["detection_day"]), n_verified=n_verified.get(gk, 0)))
     return pd.DataFrame(rows)
 
 
@@ -88,10 +106,11 @@ if __name__ == "__main__":
     ap.add_argument("--reps", type=int, default=100)
     ap.add_argument("--audit", action="store_true")
     ap.add_argument("--out", default="multiworld")
+    ap.add_argument("--confirm", action="store_true", help="use the confirmation-study arms")
     a = ap.parse_args()
     out = EXPERIMENTS / a.out
     out.mkdir(exist_ok=True)
     if a.audit:
         (out / "audit.json").write_text(json.dumps(audit(), indent=1))
     else:
-        simulate(json.loads(a.econ), a.reps).to_csv(out / f"sim_{a.tag}.csv", index=False)
+        simulate(json.loads(a.econ), a.reps, ARMS_CONFIRM if a.confirm else ARMS).to_csv(out / f"sim_{a.tag}.csv", index=False)
