@@ -1,0 +1,57 @@
+{
+ "data": "real (SupplyGraph, FMCG)",
+ "n_products": 40,
+ "observed_pairs": 179,
+ "hidden_pairs": 224,
+ "H9": {
+  "n_candidates": 601,
+  "n_hidden": 224,
+  "base_rate": 0.373,
+  "scores": {
+   "production_corr": {
+    "roc_auc": 0.651,
+    "precision_at_50": 0.88,
+    "precision_at_224": 0.455,
+    "ci95": [
+     0.541,
+     0.775
+    ]
+   },
+   "factory_issue_corr": {
+    "roc_auc": 0.673,
+    "precision_at_50": 0.94,
+    "precision_at_224": 0.482
+   },
+   "adamic_adar_observed": {
+    "roc_auc": 0.5,
+    "precision_at_50": 0.44,
+    "precision_at_224": 0.433
+   }
+  },
+  "passed": true
+ },
+ "H10": {
+  "base_pr_auc": 0.4877,
+  "full_pr_auc": 0.4824,
+  "gain": -0.0053,
+  "ci95": [
+   -0.0132,
+   0.0098
+  ],
+  "rewired_gain_median": -0.0051,
+  "rewired_gain_p95": -0.0007,
+  "permutation_p": 0.547,
+  "passed": false,
+  "test_rows": 1106,
+  "test_prevalence": 0.288
+ },
+ "H11": {
+  "gain_observed": -0.003,
+  "gain_observed_plus_predicted": -0.0035,
+  "gain_full": -0.0053,
+  "share_of_gap_recovered": 0.192,
+  "predicted_links_true": 102,
+  "predicted_links": 224,
+  "passed": false
+ }
+}

@@ -29,7 +29,12 @@ jobs:
           python -m ml.experiments.exp1_supplier_risk
       - name: Compare regenerated data and re-trained metrics with committed results
         run: python -m ml.experiments.repro_check
-      - name: Verification checks (73) and report-number audit (108)
+      - name: Re-run pre-registered real-network study 3 (SupplyGraph) and compare with committed summary
+        run: |
+          cp experiments/real_validation/summary.json /tmp/rv_committed.json
+          python -m ml.experiments.real_validation > /dev/null
+          python -c "import json; a=json.load(open('/tmp/rv_committed.json')); b=json.load(open('experiments/real_validation/summary.json')); f=lambda d: {k: (f(v) if isinstance(v, dict) else v) for k, v in d.items()}; import math; ok=all(abs(a[h][k]-b[h][k])<=0.002 for h,k in [('H10','gain'),('H10','permutation_p')]) and a['H9']['scores']==b['H9']['scores'] and [a[h]['passed'] for h in ('H9','H10','H11')]==[b[h]['passed'] for h in ('H9','H10','H11')]; print('study 3 reproduced' if ok else 'study 3 MISMATCH'); raise SystemExit(0 if ok else 1)"
+      - name: Verification checks (73) and report-number audit
         run: |
           python -m ml.experiments.verify_results
           python -m ml.experiments.audit_report_numbers

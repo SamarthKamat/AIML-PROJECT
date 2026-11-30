@@ -378,13 +378,11 @@ Policy & Best\% & Excess & Tail\% & Save\% & Win\% & Tail\%\\\midrule
     pct = lambda v: f"{100 * v:.1f}\\%"  # noqa: E731
     d1b = 100 * (a["d1_policy"] - a["d1_monitor"]) / a["d1_monitor"]
     rows = [r"\multicolumn{3}{@{}l}{\textit{Risk that drives actions (Platt-calibrated XGBoost, test months)}}\\",
-            f"ECE, all suppliers & {a['ece']:.3f} & {w['ece_median']:.3f}\\\\",
-            f"ECE, cocoa-chain alternates & {a['alt_ece']:.3f} & {w['alt_ece_median']:.3f}\\\\",
+            f"ECE, all suppliers / cocoa alternates & {a['ece']:.3f} / {a['alt_ece']:.3f} & {w['ece_median']:.3f} / {w['alt_ece_median']:.3f}\\\\",
             f"Alternates: predicted vs.\\ realised rate & {pct(a['alt_mean_q'])} vs.\\ {pct(a['alt_prevalence'])} & {pct(w['alt_mean_q_median'])} vs.\\ {pct(w['alt_prev_median'])}\\\\",
             f"Worlds where alternates are under-predicted & -- & {100 * w['alt_underpredicted_share']:.0f}\\%\\\\",
             r"\midrule\multicolumn{3}{@{}l}{\textit{Decision timing, severe shock (day of horizon; medians)}}\\",
-            f"Detection / C first order / C first delivery & {tb['detection_day']} / {tb['first_order_day_median']:.0f} / {tb['first_delivery_day_median']:.0f} & --\\\\",
-            f"B first delivery (standard transport) & {tb['B_first_delivery_day_median']:.0f} & --\\\\",
+            f"Detection / C order / C delivery / B delivery & {tb['detection_day']} / {tb['first_order_day_median']:.0f} / {tb['first_delivery_day_median']:.0f} / {tb['B_first_delivery_day_median']:.0f} & --\\\\",
             f"First shortage without intervention (A) & {tb['A_first_shortage_day_median']:.0f} & --\\\\",
             f"C delivers before A's first shortage & {100 * tb['share_delivery_before_shortage']:.0f}\\% of reps & --\\\\",
             r"\midrule\multicolumn{3}{@{}l}{\textit{Monthly action rule D1 vs.\ monitor-only (realised, test months)}}\\",
@@ -423,15 +421,24 @@ def confirmation():
     s1 = json.loads((EXPERIMENTS / "multiworld" / "summary.json").read_text())
     pc = lambda v: f"{100 * v:.0f}\\%"  # noqa: E731
     verdict = lambda ok, yes="confirmed": r"\textbf{" + yes + "}" if ok else "not supported"  # noqa: E731
-    rows = [f"1 & R50 meets cost-and-tail criterion & $\\ge$80\\% & {pc(s1['joint']['criterion_share'])} & {verdict(s1['joint']['criterion_met'])}\\\\",
+    rows = [f"1 & R50 meets criterion & $\\ge$80\\% & {pc(s1['joint']['criterion_share'])} & {verdict(s1['joint']['criterion_met'])}\\\\",
             r"\midrule",
-            f"2 & H5 C-obs cheaper / lower CVaR than A & $\\ge$75\\% & {pc(c['H5']['cobs_cheaper_than_A'])} / {pc(c['H5']['cobs_lower_cvar_than_A'])} & {verdict(c['H5']['passed'])}\\\\",
-            f"2 & H6 verified links beat C-obs (top 500/100) & $\\ge$60\\% & {pc(c['H6']['ver500_cheaper_than_cobs'])} / {pc(c['H6']['ver100_cheaper_than_cobs'])} & {verdict(c['H6']['passed'])}\\\\",
-            f"2 & H7 unverified links cost more than C-obs & $\\ge$60\\% & {pc(c['H7']['C_costlier_than_cobs'])} & {verdict(c['H7']['passed'], 'replicated')}\\\\",
-            f"2 & H8 R-obs meets cost-and-tail criterion & $\\ge$80\\% & {pc(c['H8_R-obs']['criterion_share'])} & {verdict(c['H8_R-obs']['passed'])}\\\\",
-            f"2 & H8 R-ver meets cost-and-tail criterion & $\\ge$80\\% & {pc(c['H8_R-ver']['criterion_share'])} & {verdict(c['H8_R-ver']['passed'])}\\\\"]
-    tex = (r"""\begin{table}[t]\centering\caption{All pre-registered tests (severe shock unless stated). Study 1: seeds 1001--1024; study 2: 24 new networks (seeds 2001--2024), new joint draws. Result = share of worlds meeting the condition. Hypotheses and thresholds were committed before each run.}\label{tab:prereg}
-\scriptsize\setlength{\tabcolsep}{1.6pt}\begin{tabular}{@{}clrll@{}}\toprule
+            f"2 & H5 C-obs beats A (cost / CVaR) & $\\ge$75\\% & {pc(c['H5']['cobs_cheaper_than_A'])} / {pc(c['H5']['cobs_lower_cvar_than_A'])} & {verdict(c['H5']['passed'])}\\\\",
+            f"2 & H6 verified links beat C-obs (500/100) & $\\ge$60\\% & {pc(c['H6']['ver500_cheaper_than_cobs'])} / {pc(c['H6']['ver100_cheaper_than_cobs'])} & {verdict(c['H6']['passed'])}\\\\",
+            f"2 & H7 unverified links cost more & $\\ge$60\\% & {pc(c['H7']['C_costlier_than_cobs'])} & {verdict(c['H7']['passed'], 'replicated')}\\\\",
+            f"2 & H8 R-obs meets criterion & $\\ge$80\\% & {pc(c['H8_R-obs']['criterion_share'])} & {verdict(c['H8_R-obs']['passed'])}\\\\",
+            f"2 & H8 R-ver meets criterion & $\\ge$80\\% & {pc(c['H8_R-ver']['criterion_share'])} & {verdict(c['H8_R-ver']['passed'])}\\\\"]
+    rv = EXPERIMENTS / "real_validation" / "summary.json"
+    r = json.loads(rv.read_text()) if rv.exists() else None
+    if r:
+        h9, h10, h11 = r["H9"], r["H10"], r["H11"]
+        p9 = h9["scores"]["production_corr"]
+        rows += [r"\midrule",
+                 f"3 & H9 hidden links found from data & AUC$\\ge$.65 & {p9['roc_auc']:.2f} [{p9['ci95'][0]:.2f},{p9['ci95'][1]:.2f}] & {verdict(h9['passed'])}\\\\",
+                 f"3 & H10 neighbours aid forecast & gain$>$0$^\\dagger$ & ${h10['gain']:+.3f}$ & {verdict(h10['passed'])}\\\\",
+                 f"3 & H11 predicted links recover gain & $\\ge$50\\% & no gain & {verdict(h11['passed'])}\\\\"]
+    tex = (r"""\begin{table}[t]\centering\caption{All pre-registered tests (severe shock unless stated). Studies 1--2: synthetic (seeds 1001--1024; 2001--2024, new joint draws); result = share of worlds; criterion = within 2\,\% of the best expected cost and CVaR$_{95}$ below A. Study 3: \emph{real} SupplyGraph network. $^\dagger$CI excludes 0 and beats 95\% of degree-preserving rewirings. Hypotheses and thresholds were committed before each run.}\label{tab:prereg}
+\scriptsize\setlength{\tabcolsep}{2.4pt}\begin{tabular}{@{}cllll@{}}\toprule
 St. & Hypothesis & Pass if & Result & Verdict\\\midrule
 """ + "\n".join(rows) + r"""
 \bottomrule\end{tabular}\end{table}""")
@@ -446,6 +453,13 @@ St. & Hypothesis & Pass if & Result & Verdict\\\midrule
              CfRobsCvar=f"{mx['cvar_reduction_vs_A_pct_median']['R-obs']:.0f}", CfBexcess=f"{mx['excess_pct_median']['B']:.1f}",
              CfVerA=f"{v['confirmed_links_top100_median']:.0f}", CfVerB=f"{v['confirmed_links_top500_median']:.0f}",
              CfCobsSave=f"{c['severe_saving_vs_A_pct_median']['C-obs']:.1f}", CfCsave=f"{c['severe_saving_vs_A_pct_median']['C']:.1f}")
+    if r:
+        m.update(RvAuc=f"{p9['roc_auc']:.2f}", RvLo=f"{p9['ci95'][0]:.2f}", RvHi=f"{p9['ci95'][1]:.2f}",
+                 RvPfifty=f"{100 * p9['precision_at_50']:.0f}", RvBase=f"{100 * h9['base_rate']:.0f}",
+                 RvFiAuc=f"{h9['scores']['factory_issue_corr']['roc_auc']:.2f}", RvAa=f"{h9['scores']['adamic_adar_observed']['roc_auc']:.2f}",
+                 RvHidden=str(r["hidden_pairs"]), RvObs=str(r["observed_pairs"]), RvGain=f"{h10['gain']:+.3f}",
+                 RvGainLo=f"{h10['ci95'][0]:+.3f}", RvGainHi=f"{h10['ci95'][1]:+.3f}", RvPerm=f"{h10['permutation_p']:.2f}",
+                 RvBasePr=f"{h10['base_pr_auc']:.3f}")
     with open(OUT / "numbers.tex", "a") as f:
         f.write("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in m.items()))
 

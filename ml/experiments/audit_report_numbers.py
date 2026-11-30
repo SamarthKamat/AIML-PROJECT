@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-from ml.common.config import EXPDATA, EXPERIMENTS, MODELS, ROOT, SYN, TEST_START
+from ml.common.config import EXPDATA, EXPERIMENTS, MODELS, PROC, ROOT, SYN, TEST_START
 from ml.common.tracking import ece
 
 rows = []
@@ -187,6 +187,45 @@ def main():
                              cwd=ROOT, capture_output=True, text=True).stdout.split()
         ok2 = bool(tp2 and tr2 and int(tp2[-1]) < int(tr2[-1]))
         rows.append(("Pre-registration 2 committed before confirmation results", "earlier", "earlier" if ok2 else "NOT earlier", ok2))
+
+    # real-network study (pre-registration 3): H9 recomputed from the raw SupplyGraph files, H10/H11 from the saved summary
+    rvp = EXPERIMENTS / "real_validation" / "summary.json"
+    if rvp.exists():
+        import subprocess
+        from scipy.stats import spearmanr
+        rv = json.loads(rvp.read_text())
+        base = ROOT / "datasets" / "raw" / "supplygraph" / "Raw Dataset" / "Homogenoeus"
+        nodes = pd.read_csv(base / "Nodes" / "NodesIndex.csv").drop_duplicates("Node").reset_index(drop=True)
+        prod = pd.read_csv(base / "Temporal Data" / "Unit" / "Production .csv", index_col=0, parse_dates=True)
+        prod = prod.loc[:, ~prod.columns.str.endswith(".1")].reindex(columns=nodes.Node).fillna(0.0).clip(lower=0)
+        sgd = pd.read_csv(PROC / "supplygraph_nodes_daily.csv", parse_dates=["date"])
+        dts = np.sort(sgd.date.unique())
+        tr_end = sgd[sgd.date < dts[int(0.6 * len(dts))] - np.timedelta64(7, "D")].date.max()
+        sge = pd.read_csv(PROC / "supplygraph_edges.csv")
+        pr_ = {(min(a, b), max(a, b), r) for a, b, r in sge[["src", "dst", "relation"]].values}
+        obs_ = {(a, b) for a, b, r in pr_ if r in ("same_group", "same_subgroup")}
+        hid_ = {(a, b) for a, b, r in pr_ if r == "same_plant"} - obs_
+        n_ = len(nodes)
+        cand_ = [(i, j) for i in range(n_) for j in range(i + 1, n_) if (i, j) not in obs_]
+        cc = np.nan_to_num(spearmanr(prod[prod.index <= tr_end].values).statistic, nan=0.0)
+        sc_ = np.array([cc[i, j] for i, j in cand_])
+        yy_ = np.array([c in hid_ for c in cand_], int)
+        chk("Real network: observed (catalogue) pairs", 179, len(obs_))
+        chk("Real network: hidden shared-plant pairs", 224, len(hid_))
+        chk("H9 ROC-AUC (production correlation)", 0.65, roc_auc_score(yy_, sc_), tol=0.005, fmt="{:.3f}")
+        chk("H9 precision at top 50 (%)", 88, 100 * yy_[np.argsort(-sc_)[:50]].mean(), tol=0.5, fmt="{:.0f}")
+        chk("H9 base rate (%)", 37, 100 * yy_.mean(), tol=0.5, fmt="{:.1f}")
+        chk("H9 CI lower bound", 0.54, rv["H9"]["scores"]["production_corr"]["ci95"][0], tol=0.005, fmt="{:.3f}")
+        chk("H10 PR-AUC gain", -0.005, rv["H10"]["gain"], tol=0.0005, fmt="{:.4f}")
+        chk("H10 permutation p", 0.55, rv["H10"]["permutation_p"], tol=0.005, fmt="{:.3f}")
+        rows.append(("H10 and H11 reported as not supported", "not supported", "not supported" if not (rv["H10"]["passed"] or rv["H11"]["passed"]) else "passed",
+                     not (rv["H10"]["passed"] or rv["H11"]["passed"])))
+        tp3 = subprocess.run(["git", "log", "--diff-filter=A", "--format=%ct", "--", "documentation/robustness/PREREGISTRATION_REAL.md"],
+                             cwd=ROOT, capture_output=True, text=True).stdout.split()
+        tr3 = subprocess.run(["git", "log", "--diff-filter=A", "--format=%ct", "--", "experiments/real_validation/summary.json"],
+                             cwd=ROOT, capture_output=True, text=True).stdout.split()
+        ok3 = bool(tp3 and tr3 and int(tp3[-1]) < int(tr3[-1]))
+        rows.append(("Pre-registration 3 committed before real-network results", "earlier", "earlier" if ok3 else "NOT earlier", ok3))
 
     # macros vs recomputed (guards against stale numbers.tex)
     mac = dict(re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", (ROOT / "documentation" / "final_report" / "tables" / "numbers.tex").read_text()))
