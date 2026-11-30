@@ -1,6 +1,25 @@
 # Final Revision Log (V3): Response to the Second Review (24B-V2, 25.8/30)
 
-## Latest addition: pre-registered confirmation study (study 2)
+## Latest addition: pre-registered real-network study (study 3)
+
+- **Why:** the remaining technical-quality weakness was that no network-level claim had been tested on real data.
+- **Design:** pre-registered in `documentation/robustness/PREREGISTRATION_REAL.md` (commit ef7f316, together with the analysis code, before
+  any run). On the real SupplyGraph FMCG network, catalogue links (same product group, 179 pairs) are treated as observed and the 224
+  shared-plant pairs outside the catalogue as hidden upstream links.
+- **Results:**
+
+  | Hypothesis | Result | Verdict |
+  |---|---|---|
+  | **H9** hidden links recovered from production co-movement | ROC-AUC 0.65 [0.54, 0.78]; 88% precision in top 50 vs 37% base rate | **confirmed** |
+  | **H10** neighbours' shortfall improves 7-day forecast | PR-AUC gain −0.005 [−0.013, +0.010]; p = 0.55 vs rewired graphs | not supported |
+  | **H11** predicted links recover that gain | no gain to recover | not supported |
+
+- **Paper:** RQ5 added; three rows added to Table VII; short methods and results subsections; abstract, threats and conclusion updated.
+  The paper is still 6 pages.
+- **Reproducibility:** CI re-runs study 3 and compares it with the committed summary. The audit now has 118 checks: H9 is recomputed
+  from the raw files, and a check confirms the pre-registration predates the results.
+
+## Earlier addition: pre-registered confirmation study (study 2)
 
 - **Design.** 24 brand-new networks (seeds 2001–2024, new joint draw, seed 2027). Pre-registered in
   `documentation/robustness/PREREGISTRATION_CONFIRMATION.md` (commit 141dd62, before running).

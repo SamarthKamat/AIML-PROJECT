@@ -25,9 +25,10 @@ AIMLBT project · PGDM Big Data Analytics · Goa Institute of Management · FMCG
 | React control tower (12 pages) | `frontend/` | implemented · built · screenshotted |
 | AI assistant (Gemini function calling + deterministic fallback) | `backend/app/assistant.py` | both paths executed; Gemini (free tier, 5 req/min) falls back to the tested router when throttled |
 | Independent result verification | `ml/experiments/verify_results.py` → `experiments/VERIFICATION_REPORT.md` | executed (73/73) |
-| Report-number audit (every quoted number recomputed from raw results) | `ml/experiments/audit_report_numbers.py` → `experiments/REPORT_NUMBER_AUDIT.md` | executed (108/108) |
+| Report-number audit (every quoted number recomputed from raw results) | `ml/experiments/audit_report_numbers.py` → `experiments/REPORT_NUMBER_AUDIT.md` | executed (118/118) |
 | Pre-registered study 1: 24 independent networks, joint parameter draws | `documentation/robustness/PREREGISTRATION.md`, `ml/experiments/multiworld*.py`, `experiments/multiworld/` | executed |
 | Pre-registered study 2: confirmation on 24 new networks, verify-then-optimise | `documentation/robustness/PREREGISTRATION_CONFIRMATION.md`, `experiments/confirmation/` | executed |
+| Pre-registered study 3: real-network validation on SupplyGraph | `documentation/robustness/PREREGISTRATION_REAL.md`, `ml/experiments/real_validation.py`, `experiments/real_validation/` | executed (re-run in CI) |
 | Prediction-to-action audit | `experiments/prediction_action/` | executed |
 | IEEE paper (6 pages incl. references) | `documentation/final_report/`, copy in `submission/` | compiled PDF |
 
@@ -39,6 +40,7 @@ AIMLBT project · PGDM Big Data Analytics · Goa Institute of Management · FMCG
 | Do GNNs beat tabular models for supplier risk? | No; logistic regression is best | Tables III-IV |
 | Does recovery optimisation with **known** links beat doing nothing in severe shocks? | **Yes, confirmed on 24 new networks** (cheaper in 88 %, lower tail cost in 92 %) | Table VII, H5 |
 | Do **predicted** links improve recovery? | No: unverified links raise cost (96 % of new networks); verifying them added no value | H6, H7 |
+| Can hidden links be found in **real** data? | Yes: shared-plant links recovered from production data on SupplyGraph (ROC-AUC 0.65; 88 % precision in top 50 vs 37 % base rate); neighbours' shortfalls did not improve 7-day forecasts | H9-H11 |
 | Is a severity-contingent rule proven? | No: near-best and lower tail cost, but fails the strict 80 % criterion | H8, Table VIII |
 
 [![reproduce](https://github.com/SamarthKamat/AIML-PROJECT/workflows/reproduce/badge.svg)](https://github.com/SamarthKamat/AIML-PROJECT/actions/workflows/reproduce.yml)
@@ -70,7 +72,7 @@ python -m ml.experiments.repro_check && python -m ml.experiments.verify_results 
 
 These steps download DataCo and check its SHA-256 hash, then regenerate the synthetic data and compare it with the committed
 tables (identical). They re-train the primary risk model from scratch and compare its metrics with the committed results. Finally
-they run the 73 result checks, the 108-number report audit and the 35 tests.
+they run the 73 result checks, the 118-number report audit and the 35 tests.
 
 **Independent execution.** The same steps run on GitHub-hosted machines on every push (workflow `reproduce`, badge above). The
 logs and the generated reports are public under the repository's **Actions** tab.

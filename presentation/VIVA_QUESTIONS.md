@@ -213,3 +213,18 @@ make the MILP more conservative. Link prediction's value here is mapping hidden 
 A. For a reported severe shock, run the recovery MILP on the verified supplier map; for mild shocks, do nothing; for moderate shocks the
 rule-based response is close to best. This rule (R-obs) was the most frequent best policy and cut tail cost by 23 % vs. doing nothing,
 but it failed our strict 80 % criterion (54 %), so we present it as guidance, not proof.
+
+**Q. Did you test anything at network level on real data?**
+A. Yes, in a third pre-registered study (commit ef7f316, committed before running). In the real SupplyGraph FMCG network we treated the
+product-catalogue links as what a buyer sees and the shared-plant links outside the catalogue as hidden upstream links. Production
+co-movement alone ranks the hidden links with ROC-AUC 0.65 (CI 0.54–0.78), and 88 % of the top 50 pairs are real hidden links against a
+37 % base rate (H9 confirmed). Adding neighbours' recent shortfalls to a 7-day shortfall forecast did not help (PR-AUC −0.005, no better
+than rewired graphs; H10 and H11 not supported).
+
+**Q. Why is a failed hypothesis useful?**
+A. It agrees with the synthetic studies: links tell you *where* hidden exposure is, but they do not sharpen short-term forecasts or cut
+recovery cost by themselves. That is exactly the recommendation in the conclusion.
+
+**Q. Why shared plant as "hidden"?**
+A. A shared plant is a shared upstream resource that is not visible from the product catalogue, which is the real counterpart of an
+unmapped shared Tier-2 supplier. The choice was fixed in the pre-registration before any result was computed.
