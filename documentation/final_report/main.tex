@@ -27,7 +27,8 @@
 \author{\IEEEauthorblockN{Shraddha Shete, Shirsodeep Biswas, Jayant Kumawat}
 \IEEEauthorblockA{\textit{Goa Institute of Management} -- Big Data Analytics\\
 Student IDs: \{B2026102, B2026100, B2026078\}\\
-\{shraddha.shete2026b, shirsodeep.biswas2026b, jayant.kumawat2026b\}@gim.ac.in}}
+\{shraddha.shete2026b, shirsodeep.biswas2026b, jayant.kumawat2026b\}@gim.ac.in\\[2pt]
+Code: \url{https://github.com/SamarthKamat/Supply-Chain}\quad Live app: \url{https://supply-chain-black-box.onrender.com}}}
 
 \maketitle
 
@@ -62,7 +63,7 @@ resilience assessment~\cite{taghizadeh2021}; machine learning (ML) predicts firs
 mitigation and propagation~\cite{snyder2016,ivanov2019}; few AI studies reach the response stage~\cite{baryannis2019}. \textbf{Differentiator.}
 We found no study that feeds \emph{predicted} links into a recovery optimiser, separates their value from the optimiser's with
 observed-, predicted- and true-graph arms, and tests the result under pre-registered criteria on new synthetic and real networks. The contribution is this systems integration and decision experiment, not new algorithms or real-world savings.
-\textbf{Provenance} (author declaration): built in the public repository from 12~Nov~2026; no earlier project of the authors was reused.
+\textbf{Provenance:} built from 12~Nov~2026; no earlier project was reused.
 
 \begin{table}[t]\centering\caption{Scope of related work. \cmark{} = primary focus; \pmark{} = partial; blank = not addressed. HL hidden-link
 prediction; RP risk prediction; CA calibration; CS cascade; RO recovery optimisation; PE policy evaluation.}\label{tab:prior}
@@ -240,7 +241,7 @@ $-$0.3\,\%); its worked example (supplier S0065: risk 15.2\,\%, $E_i$ = INR 4.41
 \section{Discussion}
 \textbf{Relevance and significance.} Optimisation with known links carries the value, confirmed on new networks; predicted links did not lower recovery
 cost but reveal hidden exposure (2.1$\times$/10.8$\times$), and on real data they are recoverable. \textbf{Managerial guidance} (Table~\ref{tab:guide}) is guidance, not a proven policy, since R-obs missed the strict criterion (H8). \textbf{Threats to validity.} \emph{Internal:} the authors wrote the generator; pre-registration and
-48 independent networks reduce tuning to one network. \emph{Construct:} impact uses illustrative unit costs.
+48 independent networks reduce tuning to one network. \emph{Construct:} unit costs are illustrative.
 \emph{External:} cost results are synthetic; the real-network study tests link recovery and propagation in one 40-product network, not
 recovery savings, so real-world effectiveness is not established. \emph{Statistical:} E1 has 223 test positives; studies 1--2 use one generator.
 
@@ -251,11 +252,9 @@ running, and every pre-registered outcome is reported, including the six failed 
 extensively: under the authors' direction it generated most of the code, executed the experiments and drafted the text, and all repository
 commits were produced in AI-assisted sessions. The authors defined the problem, scope, datasets and evaluation requirements, reviewed the
 report and directed its revisions after both faculty reviews, and take responsibility for it. Gemini is an app component only.
-\textbf{Reproducibility.} Public code, data and logs (no sign-in): \url{https://github.com/SamarthKamat/AIML-PROJECT}; application:
-\url{https://supply-chain-black-box.onrender.com}. A public GitHub Actions workflow re-runs at every push: it downloads the real data (SHA-256
+\textbf{Reproducibility.} Code, data, logs and the live application are public (no sign-in; links under the title). A public GitHub Actions workflow re-runs at every push: it downloads the real data (SHA-256
 checked), regenerates the synthetic data (identical files), re-trains E1 (identical metrics) and passes 73 result checks, a report-number
-audit and 35 tests. \texttt{run\_all.sh} and
-\texttt{ml/experiments/multiworld.py} (studies 1--2) and \texttt{real\_validation.py} (study 3) reproduce every table and figure.
+audit and 35 tests. \texttt{run\_all.sh}, \texttt{multiworld.py} (studies 1--2) and \texttt{real\_validation.py} (study 3) reproduce every table and figure.
 
 \section{Conclusion}
 RQ1 partly, RQ2 yes, RQ3 no, RQ4a no, RQ4b in the base network only, RQ4c no, RQ4d partly (H5, H7 confirmed), RQ5 partly (H9 confirmed on
