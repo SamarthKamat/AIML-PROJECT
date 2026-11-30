@@ -28,9 +28,7 @@
 \author{\IEEEauthorblockN{Shraddha Shete, Shirsodeep Biswas, Jayant Kumawat}
 \IEEEauthorblockA{\textit{Goa Institute of Management} -- Big Data Analytics\\
 Student IDs: \{B2026102, B2026100, B2026078\}\\
-\{shraddha.shete2026b, shirsodeep.biswas2026b, jayant.kumawat2026b\}@gim.ac.in\\[2pt]
-\textbf{GitHub repository:} \url{https://github.com/SamarthKamat/Supply-Chain}\\
-\textbf{Live deployed application:} \url{https://supply-chain-black-box.onrender.com}}}
+\{shraddha.shete2026b, shirsodeep.biswas2026b, jayant.kumawat2026b\}@gim.ac.in}}
 
 \maketitle
 
@@ -254,7 +252,9 @@ running, and every pre-registered outcome is reported, including the six failed 
 extensively: under the authors' direction it generated most of the code, executed the experiments and drafted the text, and all repository
 commits were produced in AI-assisted sessions. The authors defined the problem, scope, datasets and evaluation requirements, reviewed the
 report and directed its revisions after both faculty reviews, and take responsibility for it. Gemini is an app component only.
-\textbf{Reproducibility.} Code, data, logs and the live application are public (no sign-in; links under the title). A public GitHub Actions workflow re-runs at every push: it downloads the real data (SHA-256
+\textbf{Reproducibility.} Code, data, pre-registrations, experiment logs and test logs are public at
+\url{https://github.com/ShraddhaRevanShete401/Supply-Chain} (no sign-in); a live instance of the application runs at
+\url{https://supply-chain-black-box.onrender.com} (free tier). Setup and run commands are in the README. A public GitHub Actions workflow re-runs at every push: it downloads the real data (SHA-256
 checked), regenerates the synthetic data (identical files), re-trains E1 (identical metrics) and passes 73 result checks, a report-number
 audit and 35 tests. \texttt{run\_all.sh}, \texttt{multiworld.py} (studies 1--2) and \texttt{real\_validation.py} (study 3) reproduce every table and figure.
 

@@ -43,7 +43,7 @@ AIMLBT project · PGDM Big Data Analytics · Goa Institute of Management · FMCG
 | Can hidden links be found in **real** data? | Yes: shared-plant links recovered from production data on SupplyGraph (ROC-AUC 0.65; 88 % precision in top 50 vs 37 % base rate); neighbours' shortfalls did not improve 7-day forecasts | H9-H11 |
 | Is a severity-contingent rule proven? | No: near-best and lower tail cost, but fails the strict 80 % criterion | H8, Table VIII |
 
-[![reproduce](https://github.com/SamarthKamat/Supply-Chain/workflows/reproduce/badge.svg)](https://github.com/SamarthKamat/Supply-Chain/actions/workflows/reproduce.yml)
+[![reproduce](https://github.com/ShraddhaRevanShete401/Supply-Chain/workflows/reproduce/badge.svg)](https://github.com/ShraddhaRevanShete401/Supply-Chain/actions/workflows/reproduce.yml)
 
 ## Reproduce the key results (about 10 minutes, no sign-in needed)
 
@@ -51,7 +51,7 @@ The repository is public. Everything needed is in it, except the two real datase
 public sources at pinned commits.
 
 ```bash
-git clone -b main https://github.com/SamarthKamat/Supply-Chain.git && cd Supply-Chain
+git clone -b main https://github.com/ShraddhaRevanShete401/Supply-Chain.git && cd Supply-Chain
 ```
 
 ```bash
