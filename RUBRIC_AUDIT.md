@@ -1,22 +1,18 @@
-# Rubric Audit (self-assessment — final phase)
+# Rubric Audit (self-assessment, final version)
 
-This audit was written by the AI assistant and must be re-checked by the team. Marks are estimates of what the *evidence* supports, not a
-prediction of the faculty's grade.
+Written by the AI assistant; the team must re-check it. The estimates show what the evidence supports. They are **not** a prediction of the
+faculty's grade. Second-review marks (V2) are shown for reference.
 
-| Criterion | Max | Evidence available | Missing / weak evidence | Current assessment | Corrective action |
-|---|---:|---|---|---:|---|
-| Relevance | 4 | Concrete FMCG decision (monthly action + recovery allocation); executable decision engine; FMCG-specific BOMs, materials and regions | Company is fictional; no practitioner validation | 3.4 | Add a short interview or quote from an FMCG procurement professional if available |
-| Significance | 4 | Nine-scenario comparison with 13 metrics, 500 CRN replications, paired CIs (severe: ₹3.56 Cr saved, CI 3.25–3.87); explicit economics; black-box gap 2.1× / 10.8× | INR values are illustrative; supplier-level policy shows little value | 3.2 | Calibrate the economics with any real cost figures the team can source; keep the honesty about mild shocks |
-| Originality | 6 | Leakage-controlled integration of discovery, calibration, exposure, decision and MILP; quantified observed-vs-true exposure gap; derated-availability MILP; negative GNN findings with an oracle ablation | Components individually known; validated on synthetic supplier data only | 4.3 | Emphasise the integration and the oracle-graph ablation in the viva; do not claim algorithmic novelty |
-| Achievement | 4 | 5 experiment families run and logged; 9 trained model artefacts; working 12-page app; 35 tests + MySQL run; screenshots; 61 verification checks | Gemini free tier is rate-limited | 3.6 | Gemini executed; consider a paid tier for demo reliability |
-| Writing | 4 | IEEE format, 5 pages, no template residue, 5 tables + 3 figures from data, 17 verified references | Placeholder author block; dense prose; AI-drafted text must be rewritten for the 20 % rule | 3.0 | Team rewrites the text in their own words; fill in the author block |
-| Reproducibility | 4 | `run_all.sh`; pinned, SHA-256-verified downloads; seeds; `run.json` registry; generated tables and number macros; data dictionary; requirements | DataCo raw file not redistributed (licence caution); GPU-free but ~30 min runtime | 3.6 | Push the repository (done on the development branch); optionally attach a release archive |
-| Technical quality | 4 | Correct target and timestamp; embargoed chronological split; calibration on a separate split; cost-derived thresholds; test edges removed from message passing; validation-only model selection; CRN; verification of metrics | Modest predictive performance; synthetic labels for supplier tasks; single-period MILP | 3.3 | Discuss limitations openly; propose a stochastic/rolling-horizon MILP as future work |
-| **Total** | **30** | | | **≈24.3** | |
+| Criterion | Max | V2 | Evidence now available | Remaining weakness | Estimate |
+|---|---:|---:|---|---|---:|
+| Relevance | 4 | 3.8 | Concrete FMCG procurement decisions (monthly action, recovery allocation); decision-guide table | Fictional company; no practitioner validation | 3.8 |
+| Significance | 4 | 3.4 | Severe-shock recovery with known links confirmed on 24 new networks (cheaper than no intervention in 88 %, lower tail cost in 92 %); tail-cost cut of about 23 % for the R-obs rule | Confirmed gain is modest (median about 13 %); INR values simulated | 3.5 |
+| Originality | 6 | 4.8 | Two pre-registered multi-network studies that overturn and then confirm findings; verify-then-optimise test of the value of link information | Integration of standard methods, not a new algorithm | 5.1 |
+| Achievement | 4 | 3.6 | All three priority actions executed (115,200 new simulations); audit; decision guide | Monthly rule still shows no operational benefit; two hypotheses failed | 3.75 |
+| Writing | 4 | 3.5 | Table VIII sign fixed; compact sensitivity table; verdicts table; decision guide; 6 pages including references | Dense; AI-drafted text | 3.6 |
+| Reproducibility | 4 | 3.4 | Public repository (opens signed-out); public CI re-runs data generation, E1 training, 73 checks, 108-number audit and 35 tests; fresh-clone test; exact pins; pre-registrations in git history | Full GNN pipeline not run in CI (about 1.5 h) | 3.8 |
+| Technical quality | 4 | 3.3 | 48 independently generated networks; joint parameter draws; pre-registered criteria; cluster bootstrap; CRN; Holm | One synthetic generator family; no real network-level validation | 3.7 |
+| **Total** | **30** | **25.8** | | | **about 27.3 (range 26.5 to 28.3)** |
 
-## Audit history
-* Phase 1–2 (requirements, data): evaluation matrix built (`documentation/research/REQUIREMENTS_AND_FEEDBACK_MATRIX.md`); real datasets verified.
-* Phase 5–7 (experiments): GNNs did not beat feature models; this was reported, and the link model was chosen by validation AP.
-* Phase 9–10 (scenarios): two simulator defects were found by checking results (an inventory cap that discarded deliveries; hard exclusion of
-  alternates) and fixed. The horizon was extended to 180 days because recovery time was censored in 52 % of replications (now 3 %). All reruns were logged.
-* Phase 14 (testing): a MySQL reserved-word bug and two UI defects (SPA routing, NaN JSON) were found and fixed.
+Outside the rubric: the course template limits AI-generated content to 20 %; the declaration states that AI was used extensively. Only the
+team's own rewriting and documented work can change that.
