@@ -6,6 +6,7 @@
 \usepackage{array}
 \usepackage[table]{xcolor}
 \usepackage{url}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
 \usepackage{cite}
 \usepackage{balance}
 \usepackage{pifont}
@@ -186,7 +187,8 @@
 \IEEEauthorblockA{\textit{Goa Institute of Management} -- Big Data Analytics\\
 Student IDs: \{B2026102, B2026100, B2026078\}\\
 \{shraddha.shete2026b, shirsodeep.biswas2026b, jayant.kumawat2026b\}@gim.ac.in\\[2pt]
-Code: \url{https://github.com/SamarthKamat/Supply-Chain}\quad Live app: \url{https://supply-chain-black-box.onrender.com}}}
+\textbf{GitHub repository:} \url{https://github.com/SamarthKamat/Supply-Chain}\\
+\textbf{Live deployed application:} \url{https://supply-chain-black-box.onrender.com}}}
 
 \maketitle
 
@@ -366,7 +368,7 @@ Sev. & B vs.\ C & +282.0 & [254.7, 310.9] & +186.0 & 73 & $<$0.001 & $<$0.001\\
 \begin{figure*}[t]\centering\includegraphics[width=0.66\textwidth]{fig_blackbox.pdf}
 \caption{The black-box gap in the synthetic base network: (a) cocoa sub-network---dashed links exist in the ground truth but are hidden from
 the buyer; (b) mean exposure $E_i$ per supplier on the observed vs.\ true graph; (c) share of hidden links by tier.}\label{fig:gap}\end{figure*}
-\begin{figure*}[t]\centering\includegraphics[width=0.74\textwidth]{fig_scenarios.pdf}
+\begin{figure*}[t]\centering\includegraphics[width=0.70\textwidth]{fig_scenarios.pdf}
 \caption{Simulated outcomes on the synthetic supply network across mild, moderate and severe disruption scenarios (500 common-random-number replications): (a) mean financial impact in INR crore; (b) unmet demand in thousand units; (c) minimum service level achieved; and (d) percentage of replications in which each policy is the cheapest. Error bars in (a) and (b): 95\,\% CI of the mean.}\label{fig:scen}\end{figure*}
 \subsection{Risk, Exposure and Link Prediction (RQ1 partly; RQ2 yes; RQ3 no)}
 Ranking is modest (prevalence \TestPrev\,\%; Table~\ref{tab:exp1}, Fig.~\ref{fig:exp1}). LR is best (ROC-AUC \LrAUC, 95\,\% CI \CiLrRoc) and
@@ -452,7 +454,7 @@ Planning (any time) & Use link prediction to locate hidden exposure, not as opti
 % ---- end ----
 
 
-\begin{figure*}[t]\centering\includegraphics[width=0.80\textwidth]{fig_robust.pdf}
+\begin{figure*}[t]\centering\includegraphics[width=0.76\textwidth]{fig_robust.pdf}
 \caption{Two pre-registered multi-network studies (frozen policy, joint parameter draws, 100 CRN replications): severe-shock saving of each arm
 vs.\ no intervention per network in (a) study 1 (24 networks) and (b) study 2 (24 new networks), bar = median, values below $-$150\,\% shown at
 $-$150\,\%; study 2 (c) expected cost and (d) CVaR$_{95}$ over the equal severity mix, \% above the best policy in each network.}\label{fig:robust}\end{figure*}
@@ -477,7 +479,7 @@ by a median \CfRobsCvar\,\% versus no intervention.
 
 \subsection{Real-Network Validation (RQ5: partly)}
 \textbf{Confirmed (H9):} production co-movement identified hidden shared-plant links with ROC-AUC \RvAuc{} (node-bootstrap CI
-\RvLo--\RvHi); \RvPfifty\,\% of the top 50 pairs were real hidden links against a base rate of \RvBase\,\% (catalogue-graph Adamic--Adar: \RvAa). \textbf{Not supported (H10):} neighbour features changed
+\RvLo--\RvHi); \RvPfifty\,\% of the top 50 pairs were real hidden links against a base rate of \RvBase\,\%. \textbf{Not supported (H10):} neighbour features changed
 test PR-AUC by $\RvGain$ (CI $\RvGainLo$ to $\RvGainHi$; base \RvBasePr) and did not beat rewired graphs ($p$=\RvPerm), leaving no gain for
 predicted links to recover (H11). As in the synthetic studies, links locate exposure but do not sharpen short-term forecasts.
 
@@ -508,7 +510,7 @@ audit and 35 tests. \texttt{run\_all.sh}, \texttt{multiworld.py} (studies 1--2) 
 \section{Conclusion}
 RQ1 partly, RQ2 yes, RQ3 no, RQ4a no, RQ4b in the base network only, RQ4c no, RQ4d partly (H5, H7 confirmed), RQ5 partly (H9 confirmed on
 real data; Table~\ref{tab:prereg}). The confirmed recommendation is to optimise recovery for severe shocks on verified supplier links and to
-use link prediction, which works on real transaction data, to map hidden exposure, not as optimiser or forecast input. Next: real supplier maps (bills of lading) and a real-data test of recovery cost.
+use link prediction, which works on real transaction data, to map hidden exposure, not as optimiser or forecast input.
 
 \balance
 \begin{thebibliography}{99}\footnotesize
